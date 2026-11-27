@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Peerly Presentation PDF - RRSIMT</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap');
+
+    @page {
+      size: 1920px 1080px;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      background-color: #080B12;
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .slide {
+      width: 1920px;
+      height: 1080px;
+      page-break-after: always;
+      break-after: page;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+                  radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
+                  #080B12;
+      padding: 70px 90px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Accent Line */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #F59E0B 0%, #06B6D4 100%);
+    }
+
+    /* Footer Bar */
+    .slide-footer {
+      position: absolute;
+      bottom: 28px;
+      left: 90px;
+      right: 90px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 18px;
+      color: #94A3B8;
+      font-weight: 500;
+    }
+
+    .slide-footer .brand {
+      color: #FFFFFF;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .slide-footer .page-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: #F59E0B;
+      background: rgba(245, 158, 11, 0.12);
+      padding: 4px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    /* Slide Header */
+    .slide-header {
+      margin-bottom: 40px;
+    }
+
+    .category {
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #F59E0B;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .category::before {
+      content: '';
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background: #F59E0B;
+      border-radius: 50%;
+    }
+
+    .title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-size: 22px;
+      color: #94A3B8;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      flex: 1;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      flex: 1;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      flex: 1;
+    }
+
+    /* Cards */
+    .card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card.gold { border-left: 6px solid #F59E0B; }
+    .card.cyan { border-left: 6px solid #06B6D4; }
+    .card.danger { border-left: 6px solid #EF4444; }
+    .card.success { border-left: 6px solid #10B981; }
+
+    .card-icon {
+      font-size: 32px;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 12px;
+    }
+
+    .card p, .card li {
+      font-size: 20px;
+      color: #94A3B8;
+      line-height: 1.55;
+    }
+
+    .card ul {
+      margin-left: 24px;
+      margin-top: 8px;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    /* Data Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 20px;
+      margin-top: 10px;
+    }
+
+    table.data-table th, table.data-table td {
+      padding: 18px 22px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    table.data-table th {
+      background: rgba(255, 255, 255, 0.06);
+      color: #F8FAFC;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 17px;
+      letter-spacing: 1.5px;
+    }
+
+    table.data-table td {
+      color: #CBD5E1;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .tag.green { background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .tag.red { background: rgba(239, 68, 68, 0.18); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .tag.gold { background: rgba(245, 158, 11, 0.18); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    /* Title Slide Specifics */
+    .title-slide {
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 100px;
+    }
+
+    .college-name {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #F1F5F9;
+      margin-bottom: 6px;
+    }
+
+    .dept-name {
+      font-size: 20px;
+      color: #F59E0B;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 40px;
+    }
+
+    .project-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FBBF24;
+      padding: 8px 26px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 24px;
+    }
+
+    .main-project-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 82px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #FFFFFF 15%, #F59E0B 65%, #06B6D4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+
+    .main-project-subtitle {
+      font-size: 24px;
+      color: #94A3B8;
+      max-width: 1100px;
+      margin: 0 auto 50px;
+      line-height: 1.45;
+    }
+
+    .meta-container {
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 30px 44px;
+      text-align: left;
+    }
+
+    .meta-col .meta-label {
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #94A3B8;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .meta-col .meta-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .meta-col .meta-role {
+      font-size: 18px;
+      color: #F59E0B;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .meta-col .meta-inst {
+      font-size: 16px;
+      color: #64748B;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1: FRONT PAGE -->
+  <div class="slide title-slide">
+    <div class="top-bar"></div>
+    <div class="college-name">Rajarshi Rananjaya Sinh Institute of Management and Technology</div>
+    <div class="dept-name">Department of Computer Science & Engineering</div>
+    
+    <div class="project-badge">Mini Project Presentation 2026</div>
+    <h1 class="main-project-title">PEERLY</h1>
+    <p class="main-project-subtitle">Serverless Peer-to-Peer WebRTC Video Calling & Real-Time Collaboration Platform with Dynamic Mesh Optimization</p>
+
+    <div class="meta-container">
+      <div class="meta-col">
+        <div class="meta-label">Submitted To</div>
+        <div class="meta-name">Mr. Manish Kumar</div>
+        <div class="meta-role">Assistant Professor / Project Guide</div>
+        <div class="meta-inst">Department of CSE, RRSIMT</div>
+      </div>
+      <div class="meta-col">
+        <div class="meta-label">Submitted By</div>
+        <div class="meta-name">Avneesh Kumar Mishra</div>
+        <div class="meta-role">B.Tech (Computer Science & Engineering)</div>
+        <div class="meta-inst">RRSIMT, Scholar ID / Roll No</div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 1 / 10</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: AGENDA -->
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="slide-header">
+      <div class="category">Executive Overview</div>
+      <h2 class="title">Presentation Outline & Roadmap</h2>
+      <p class="subtitle">A structural walkthrough of the problems, our architectural solutions, competitive edge, and technical results.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card gold">
+        <div class="card-icon">⚠️</div>
+        <h3>01. The Problem We Faced</h3>
+        <p>Centralized cloud media server costs, user privacy exposure, high onboarding friction, distorted mobile layouts, and the P2P mesh bandwidth explosion trap.</p>
+      </div>
+      <div class="card cyan">
+        <div class="card-icon">💡</div>
+        <h3>02. The Peerly Solution</h3>
+        <p>Serverless direct WebRTC mesh, ultra-lightweight Socket.IO signaling, 1-click instant guest access, and installable Progressive Web App (PWA) architecture.</p>
+      </div>
+      <div class="card success">
+        <div class="card-icon">⚡</div>
+        <h3>03. Why Peerly is Different</h3>
+        <p>Complete cryptographic DTLS-SRTP privacy, zero media server operational cost, and WhatsApp/imo-style responsive grid layouts for 1 to 6 participants.</p>
+      </div>
+      <div class="card gold">
+        <div class="card-icon">📊</div>
+        <h3>04. Engineering & Verification</h3>
+        <p>Dynamic sender constraint throttling (7.5 Mbps reduced to 1.75 Mbps), and comprehensive verification with 86 passing automated tests.</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 2 / 10</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: PROBLEMS WE FACED -->
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="slide-header">
+      <div class="category">Phase 1 &bull; Research & Bottlenecks</div>
+      <h2 class="title">The Problems We Faced with Existing Video Tech</h2>
+      <p class="subtitle">Traditional video conferencing solutions impose steep financial, security, and mobile UX penalties.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card danger">
+        <div class="card-icon">💸</div>
+        <h3>1. Exorbitant Infrastructure Costs</h3>
+        <p>Commercial platforms (Zoom, Google Meet) route all media through centralized SFU/MCU media servers. These servers continuously decode, transcode, and re-transmit video streams, creating massive cloud bandwidth bills that make self-hosting impossible for colleges and startups.</p>
+      </div>
+      <div class="card danger">
+        <div class="card-icon">🔓</div>
+        <h3>2. Severe Privacy & Data Exposure</h3>
+        <p>Central media servers possess the decryption keys to every participant's audio and video. Sensitive classroom, medical, or corporate conversations are exposed to server-side eavesdropping, central data logging, or cloud breaches.</p>
+      </div>
+      <div class="card danger">
+        <div class="card-icon">📱</div>
+        <h3>3. Broken Mobile Video Grids</h3>
+        <p>Web video clients frequently fail on mobile devices: portrait cameras are letterboxed into tiny strips, video tiles are distorted, and pages accidentally scroll during active calls with no smooth Picture-in-Picture support.</p>
+      </div>
+      <div class="card danger">
+        <div class="card-icon">📉</div>
+        <h3>4. Mesh Bandwidth Explosion Trap</h3>
+        <p>In standard peer-to-peer WebRTC, every peer uploads to all $N-1$ peers. With 5–6 participants, uploads exceed 7.5 Mbps per device, instantly choking domestic broadband and mobile 4G uplinks.</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 3 / 10</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: THE SOLUTION -->
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="slide-header">
+      <div class="category">Phase 2 &bull; Architectural Innovation</div>
+      <h2 class="title">The Peerly Solution</h2>
+      <p class="subtitle">A zero-media-server approach delivering high-performance group calling directly in the browser.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card gold">
+        <div class="card-icon">🌐</div>
+        <h3>Direct P2P Mesh</h3>
+        <p>Audio and video travel directly between peer browsers via encrypted UDP tunnels. The media stream <strong>never touches our backend</strong>, eliminating 98% of server bandwidth costs.</p>
+      </div>
+      <div class="card cyan">
+        <div class="card-icon">⚡</div>
+        <h3>1-Click Guest Join</h3>
+        <p>Zero onboarding friction. Users enter a room code, type a name, and join within 1 second. No mandatory registrations, passwords, or bulky app store downloads required.</p>
+      </div>
+      <div class="card success">
+        <div class="card-icon">📦</div>
+        <h3>2MB Installable PWA</h3>
+        <p>Built to Progressive Web App standards. Peerly installs to the home screen on Android, iOS, Windows, and macOS with offline shell caching and native Web Push notifications.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div class="card">
+        <h3>🏗️ Technology Stack & Protocols</h3>
+        <p><strong>Frontend:</strong> React 18, TailwindCSS, Lucide Icons, Vite &bull; <strong>Signaling Backend:</strong> Node.js, Express, Socket.IO &bull; <strong>Database:</strong> MongoDB Atlas &bull; <strong>Protocols:</strong> WebRTC Mesh, STUN, DTLS-SRTP, Web Push API</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 4 / 10</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: WHY PEERLY IS DIFFERENT -->
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="slide-header">
+      <div class="category">Competitive Edge</div>
+      <h2 class="title">Why Peerly is Different</h2>
+      <p class="subtitle">Comparison of Peerly against commercial cloud SFUs and traditional WebRTC projects.</p>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Feature / Metric</th>
+          <th>Commercial SFU (Zoom/Meet)</th>
+          <th>Standard WebRTC Projects</th>
+          <th>PEERLY (Our Platform)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Media Routing Architecture</strong></td>
+          <td>Centralized Cloud Media Server</td>
+          <td>Unmanaged P2P Mesh</td>
+          <td><span class="tag green">Decentralized Adaptive Mesh</span></td>
+        </tr>
+        <tr>
+          <td><strong>Server Bandwidth Costs</strong></td>
+          <td><span class="tag red">Extremely High ($$$ per GB)</span></td>
+          <td>Low</td>
+          <td><span class="tag green">Zero ($0 Media Relay)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Privacy & Encryption</strong></td>
+          <td>Decrypted at Server Level</td>
+          <td>End-to-End</td>
+          <td><span class="tag green">Cryptographic DTLS-SRTP P2P</span></td>
+        </tr>
+        <tr>
+          <td><strong>Mobile Video Grid Layout</strong></td>
+          <td>Rigid / Desktop-Centric</td>
+          <td>Broken / Stretched</td>
+          <td><span class="tag green">WhatsApp/imo Style (Dynamic 1–6)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Mesh Bandwidth Management</strong></td>
+          <td>Server-Side Transcoding</td>
+          <td><span class="tag red">None (Crashes at 4+ Peers)</span></td>
+          <td><span class="tag green">Dynamic Sender Throttling</span></td>
+        </tr>
+        <tr>
+          <td><strong>Installation Footprint</strong></td>
+          <td>150 MB+ Native Binary</td>
+          <td>Web Only</td>
+          <td><span class="tag gold">2 MB Installable PWA</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 5 / 10</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: WEBRTC PROTOCOL FLOW -->
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="slide-header">
+      <div class="category">System Architecture</div>
+      <h2 class="title">WebRTC Protocol & Signaling Flow</h2>
+      <p class="subtitle">How two browsers establish an encrypted real-time media tunnel without intermediate media servers.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card gold">
+        <div class="card-icon">1️⃣</div>
+        <h3>Signaling (Socket.IO)</h3>
+        <p>Peer A joins the room. When Peer B enters, Peer B creates an <strong>SDP Offer</strong>. The Socket.IO server relays it to Peer A, which returns an <strong>SDP Answer</strong>. Media never touches the server.</p>
+      </div>
+      <div class="card cyan">
+        <div class="card-icon">2️⃣</div>
+        <h3>NAT Traversal (STUN)</h3>
+        <p>Both peers contact Google's public STUN server (<code>stun:stun.l.google.com:19302</code>) to discover public reflexive IP addresses and ports, generating batched ICE candidate pairs.</p>
+      </div>
+      <div class="card success">
+        <div class="card-icon">3️⃣</div>
+        <h3>Direct Media Tunnel</h3>
+        <p>Peers negotiate keys via DTLS and stream audio/video tracks directly over <strong>SRTP</strong>. The signaling server can disconnect completely while the call continues uninterrupted!</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div class="card">
+        <h3>🛡️ Network Disconnect Tolerance (Grace Window)</h3>
+        <p>Peerly implements an 8000ms disconnect grace timer (<code>ROOM_LEAVE_GRACE_MS</code>). Temporary cellular network handovers or mobile tab switches do not trigger false call terminations.</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 6 / 10</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: WHATSAPP/IMO STYLE GRID -->
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="slide-header">
+      <div class="category">UI/UX Innovation</div>
+      <h2 class="title">WhatsApp/imo-Style Dynamic Grid Engine</h2>
+      <p class="subtitle">Purpose-built 12-column mathematical grid engine supporting 1 to 6 participants across all viewports.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card gold">
+        <div class="card-icon">📱</div>
+        <h3>Phone Portrait (360px – 430px)</h3>
+        <ul>
+          <li><strong>1 Peer:</strong> Fullscreen local camera preview.</li>
+          <li><strong>2 Peers:</strong> Remote user takes 100% fullscreen; local user sits in a corner-snapping draggable PiP. Tapping the PiP swaps main and inset streams!</li>
+          <li><strong>3 Peers:</strong> 1 full-width tile on top + 2 equal tiles side-by-side.</li>
+          <li><strong>4 Peers:</strong> Symmetrical 2×2 grid.</li>
+          <li><strong>5 Peers:</strong> 2 / 2 / 1 rows with the 5th tile centered via offset.</li>
+          <li><strong>6 Peers:</strong> 2 columns × 3 rows (maximum room cap).</li>
+        </ul>
+      </div>
+      <div class="card cyan">
+        <div class="card-icon">💻</div>
+        <h3>Laptop & Desktop (1024px – 1920px)</h3>
+        <ul>
+          <li><strong>2 Peers:</strong> 50/50 side-by-side split.</li>
+          <li><strong>3 Peers:</strong> 2 tiles on top + 1 centered below.</li>
+          <li><strong>4 Peers:</strong> 2×2 balanced grid.</li>
+          <li><strong>5 Peers:</strong> 3 tiles on top + 2 centered below.</li>
+          <li><strong>6 Peers:</strong> 3 columns × 2 rows (cinematic 16:9).</li>
+          <li><strong>Collapsible Chat:</strong> In-call chat slides out as a sidebar without squishing video tiles or introducing scrollbars.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 7 / 10</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: MESH BANDWIDTH MATH -->
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="slide-header">
+      <div class="category">Performance Engineering</div>
+      <h2 class="title">Taming Mesh Bandwidth Saturation</h2>
+      <p class="subtitle">How Peerly prevents network collapse on 6-peer calls via dynamic WebRTC sender throttling.</p>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Room Size (N)</th>
+          <th>Connections / Peer</th>
+          <th>Unmanaged Mesh Upload</th>
+          <th>Peerly Dynamic Profile</th>
+          <th>Resolution & Bitrate</th>
+          <th>Framerate Cap</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>2 Peers (1:1)</strong></td>
+          <td>1 Connection</td>
+          <td>1.5 Mbps</td>
+          <td><span class="tag green">Full HD Profile</span></td>
+          <td>1280×720 @ 1500 kbps</td>
+          <td>30 fps</td>
+        </tr>
+        <tr>
+          <td><strong>3–4 Peers</strong></td>
+          <td>2–3 Connections</td>
+          <td>4.5 Mbps</td>
+          <td><span class="tag gold">Medium Profile</span></td>
+          <td>854×480 @ 600 kbps</td>
+          <td>24 fps</td>
+        </tr>
+        <tr>
+          <td><strong>5–6 Peers (Max)</strong></td>
+          <td>4–5 Connections</td>
+          <td><span class="tag red">7.5 Mbps (Crashes 4G)</span></td>
+          <td><span class="tag green">Compact Profile</span></td>
+          <td>640×360 @ 350 kbps</td>
+          <td>20 fps</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top: 24px;">
+      <div class="card success">
+        <h3>⚡ Real-World Impact</h3>
+        <p>By invoking <code>RTCRtpSender.setParameters()</code> with <code>scaleResolutionDownBy: 2.0</code> as participants enter, overall device upload is compressed from <strong>7.5 Mbps down to 1.75 Mbps</strong> — a <strong>76% reduction in bandwidth</strong> with zero server transcode delay!</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 8 / 10</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: TESTING & VERIFICATION -->
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="slide-header">
+      <div class="category">Quality Assurance</div>
+      <h2 class="title">Rigorous Multi-Tier Verification</h2>
+      <p class="subtitle">Complete test harness executed across all layers with 100% pass rate.</p>
+    </div>
+
+    <div class="grid-4">
+      <div class="card success">
+        <div class="card-icon">🧪</div>
+        <h3>Frontend Unit Tests</h3>
+        <p><strong>29 / 29 Passed</strong><br>Node.js test runner validating layout calculations, viewport detection, and bandwidth profiles with <strong>93.6% line coverage</strong>.</p>
+      </div>
+      <div class="card success">
+        <div class="card-icon">🛡️</div>
+        <h3>Backend REST API Tests</h3>
+        <p><strong>33 / 33 Passed</strong><br>Supertest suite verifying JWT rotation, NoSQL injection prevention, password security, and friendship lifecycles.</p>
+      </div>
+      <div class="card success">
+        <div class="card-icon">📡</div>
+        <h3>Socket.IO Signaling Tests</h3>
+        <p><strong>15 / 15 Passed</strong><br>Multi-client tests verifying batched ICE candidate relays, in-call chat persistence, and disconnect cleanup.</p>
+      </div>
+      <div class="card success">
+        <div class="card-icon">🎭</div>
+        <h3>Playwright E2E Mesh Tests</h3>
+        <p><strong>3 / 3 Passed</strong><br>Automated Chromium virtual camera suite verifying 1→6 sequential joins, 7th peer room-full rejection, and mute sync.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <div class="card gold">
+        <h3>📐 Visual Regression Matrix (6 Viewports Passed)</h3>
+        <p>Automated Playwright assertions across Mobile (360px, 390px), Landscape (844px), Tablet (768px), Laptop (1366px), and Desktop (1920px) confirming zero page scroll.</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 9 / 10</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: CONCLUSION & FUTURE SCOPE -->
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="slide-header">
+      <div class="category">Wrap-Up & Conclusion</div>
+      <h2 class="title">Conclusion & Future Roadmap</h2>
+      <p class="subtitle">Summary of mini-project deliverables and production scaling path.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card gold">
+        <div class="card-icon">🏆</div>
+        <h3>Key Accomplishments</h3>
+        <ul>
+          <li>Engineered a serverless, privacy-preserving video calling platform.</li>
+          <li>Eliminated expensive media server bandwidth costs ($0 media transfer).</li>
+          <li>Engineered a WhatsApp/imo-style dynamic grid for 1 to 6 participants.</li>
+          <li>Solved mesh bandwidth saturation via dynamic sender throttling.</li>
+          <li>Achieved 100% pass rate across 86 automated multi-tier tests.</li>
+        </ul>
+      </div>
+      <div class="card cyan">
+        <div class="card-icon">🔮</div>
+        <h3>Future Roadmap</h3>
+        <ul>
+          <li><strong>Coturn TURN Relay:</strong> Fallback relay to guarantee 99.9% traversal across strict corporate firewalls.</li>
+          <li><strong>Selective Forwarding Unit (SFU):</strong> Optional hybrid mode for large lecture halls (20+ students).</li>
+          <li><strong>AI Meeting Assistant:</strong> In-browser transcription and automated meeting minutes.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px; padding: 22px; background: rgba(245, 158, 11, 0.08); border-radius: 18px; border: 1px solid rgba(245, 158, 11, 0.25);">
+      <h2 style="font-family: 'Space Grotesk', sans-serif; color: #F59E0B; font-size: 34px; margin-bottom: 6px;">Thank You! Any Questions?</h2>
+      <p style="color: #94A3B8; font-size: 20px;">Rajarshi Rananjaya Sinh Institute of Management and Technology &bull; Dept of CSE</p>
+    </div>
+
+    <div class="slide-footer">
+      <span class="brand">PEERLY &bull; RRSIMT Mini Project</span>
+      <span class="page-num">Slide 10 / 10</span>
+    </div>
+  </div>
+
+</body>
+</html>
