@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peerly - Mini Project Presentation | RRSIMT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090D16;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --gold: #F59E0B;
+      --gold-glow: rgba(245, 158, 11, 0.35);
+      --cyan: #06B6D4;
+      --cyan-glow: rgba(6, 182, 212, 0.35);
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --danger: #EF4444;
+      --success: #10B981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Background glow orbs */
+    .ambient-glow-1 {
+      position: absolute;
+      top: -15%;
+      left: -10%;
+      width: 50vw;
+      height: 50vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow-2 {
+      position: absolute;
+      bottom: -20%;
+      right: -10%;
+      width: 55vw;
+      height: 55vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.1) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Slide Container */
+    .presentation-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      padding: 24px;
+    }
+
+    .slide {
+      position: absolute;
+      width: 92%;
+      max-width: 1200px;
+      height: 86%;
+      max-height: 720px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 44px 56px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Slide Headers */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 16px;
+    }
+
+    .slide-category {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #FFF 40%, #CBD5E1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .slide-number-badge {
+      font-family: 'Space Grotesk', sans-serif;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Content Area */
+    .slide-body {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .slide-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+
+    /* Typography & Cards */
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .card.danger {
+      border-left: 4px solid var(--danger);
+    }
+
+    .card.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .card.gold {
+      border-left: 4px solid var(--gold);
+    }
+
+    .card.cyan {
+      border-left: 4px solid var(--cyan);
+    }
+
+    .card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .card ul {
+      margin-left: 18px;
+      margin-top: 6px;
+    }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    table.data-table th, table.data-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    table.data-table th {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+    }
+
+    table.data-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .tag.green { background: rgba(16, 185, 129, 0.18); color: #34D399; }
+    .tag.red { background: rgba(239, 68, 68, 0.18); color: #F87171; }
+    .tag.gold { background: rgba(245, 158, 11, 0.18); color: #FBBF24; }
+
+    /* Title Slide Specifics */
+    .title-slide {
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 60px;
+    }
+
+    .college-banner {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #E2E8F0;
+      margin-bottom: 4px;
+    }
+
+    .dept-banner {
+      font-size: 0.9rem;
+      color: var(--gold);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .project-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--gold);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .main-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3.4rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #FFFFFF 20%, #F59E0B 70%, #06B6D4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .main-subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 750px;
+      margin: 0 auto 36px;
+      line-height: 1.5;
+    }
+
+    .meta-box {
+      width: 100%;
+      max-width: 840px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 20px 32px;
+      text-align: left;
+    }
+
+    .meta-col .label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-col .name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #FFF;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .meta-col .sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Bottom Control Bar */
+    .controls-bar {
+      height: 64px;
+      width: 100%;
+      background: rgba(11, 15, 25, 0.85);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      z-index: 10;
+    }
+
+    .nav-buttons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #FFF;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      border: none;
+      color: #000;
+      font-weight: 700;
+      box-shadow: 0 4px 14px var(--gold-glow);
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .slide-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold-glow);
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-modal {
+      position: absolute;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      width: 90%;
+      max-width: 960px;
+      background: #0F172A;
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 20;
+    }
+
+    .notes-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .notes-modal h4 {
+      color: var(--gold);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .notes-modal p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #E2E8F0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
+
+  <!-- SLIDES WRAPPER -->
+  <div class="presentation-container">
+
+    <!-- SLIDE 1: TITLE SLIDE -->
+    <div class="slide active title-slide" data-slide="1">
+      <div class="college-banner">Rajarshi Rananjaya Sinh Institute of Management and Technology</div>
+      <div class="dept-banner">Department of Computer Science & Engineering</div>
+      <div class="project-badge">Mini Project Presentation 2026</div>
+      <h1 class="main-title">PEERLY</h1>
+      <p class="main-subtitle">Serverless Peer-to-Peer WebRTC Video Calling & Real-Time Collaboration Platform with Dynamic Mesh Optimization</p>
+      
+      <div class="meta-box">
+        <div class="meta-col">
+          <div class="label">Submitted To</div>
+          <div class="name">Mr. Manish Kumar</div>
+          <div class="sub">Assistant Professor, Dept of CSE, RRSIMT</div>
+        </div>
+        <div class="meta-col">
+          <div class="label">Submitted By</div>
+          <div class="name">Avneesh Kumar Mishra</div>
+          <div class="sub">B.Tech (Computer Science & Engineering)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: AGENDA -->
+    <div class="slide" data-slide="2">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">Executive Summary</div>
+          <h2 class="slide-title">Presentation Outline & Agenda</h2>
+        </div>
+        <div class="slide-number-badge">Slide 2 / 10</div>
+      </div>
+      <div class="slide-body">
+        <p class="subtitle">A complete breakdown of modern video communication bottlenecks, how Peerly solves them, and our technical evaluation.</p>
+        <div class="grid-2">
+          <div class="card gold">
+            <h3><span>01</span> The Problems We Faced</h3>
+            <p>High cloud media server costs, privacy vulnerabilities, bulky native apps, mobile layout distortion, and the P2P mesh bandwidth explosion trap.</p>
+          </div>
+          <div class="card cyan">
+            <h3><span>02</span> The Peerly Solution</h3>
+            <p>Decentralized WebRTC mesh, ultra-lightweight Socket.IO signaling, zero-friction 1-click guest rooms, and Progressive Web App (PWA) architecture.</p>
+          </div>
+          <div class="card success">
+            <h3><span>03</span> Why Peerly is Different</h3>
+            <p>Cryptographic DTLS-SRTP end-to-end privacy, zero media server operational cost, and intelligent bandwidth throttling.</p>
+          </div>
+          <div class="card danger">
+            <h3><span>04</span> Technical Deep Dive & Demo</h3>
+            <p>WhatsApp/imo-style dynamic grid (1–6 participants), adaptive sender profiles (setParameters), and 86 passing automated tests.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: PROBLEM STATEMENT -->
+    <div class="slide" data-slide="3">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">Phase 1: Research & Discovery</div>
+          <h2 class="slide-title">The Problems We Faced in Video Tech</h2>
+        </div>
+        <div class="slide-number-badge">Slide 3 / 10</div>
+      </div>
+      <div class="slide-body">
+        <p class="subtitle">Traditional video conferencing architectures introduce steep financial, privacy, and UX trade-offs.</p>
+        <div class="grid-2">
+          <div class="card danger">
+            <h3>💸 1. Exorbitant Infrastructure Costs</h3>
+            <p>Centralized cloud SFUs (Selective Forwarding Units) decode, buffer, and re-transmit video streams. Bandwidth costs scale quadratically with participant hours, making self-hosted video unaffordable for universities and small startups.</p>
+          </div>
+          <div class="card danger">
+            <h3>🔓 2. Severe Privacy & Security Risks</h3>
+            <p>Because traditional servers process media centrally, user video and audio can be intercepted, inspected, or recorded. There is no true privacy when a central server possesses decryption capabilities.</p>
+          </div>
+          <div class="card danger">
+            <h3>📱 3. Awkward Mobile Video Grids</h3>
+            <p>Most browser-based solutions suffer on mobile devices: letterboxed portrait cameras, squished tiles, missing Picture-in-Picture, and accidental vertical/horizontal page scrolling during active calls.</p>
+          </div>
+          <div class="card danger">
+            <h3>📉 4. Mesh Bandwidth Collapse</h3>
+            <p>In standard peer-to-peer WebRTC, every peer uploads to every other peer ($N-1$ uploads). With 5–6 participants, uploads exceed 7.5 Mbps, instantly saturating standard mobile/broadband links.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: SOLUTION -->
+    <div class="slide" data-slide="4">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">Phase 2: Architectural Innovation</div>
+          <h2 class="slide-title">The Peerly Solution</h2>
+        </div>
+        <div class="slide-number-badge">Slide 4 / 10</div>
+      </div>
+      <div class="slide-body">
+        <p class="subtitle">A zero-media-server approach delivering high-performance group calling straight inside the browser.</p>
+        <div class="grid-3">
+          <div class="card gold">
+            <h3>⚡ Direct P2P Mesh</h3>
+            <p>Audio and video travel directly between peer browsers via encrypted UDP tunnels. The media stream <strong>never touches our backend</strong>, reducing server bandwidth usage by over 98%.</p>
+          </div>
+          <div class="card cyan">
+            <h3>🚀 1-Click Guest Join</h3>
+            <p>Zero onboarding barriers. Users simply visit a link, enter a room code, type a name, and join within 1 second. No mandatory accounts, passwords, or app installations.</p>
+          </div>
+          <div class="card success">
+            <h3>📦 2MB Installable PWA</h3>
+            <p>Peerly adheres to modern Progressive Web App standards. It installs to the home screen on Android, iOS, Windows, and Mac with offline shell caching and native push alerts.</p>
+          </div>
+        </div>
+        <div style="margin-top: 16px;">
+          <div class="card">
+            <h3>🏗️ Core Technology Stack</h3>
+            <p><strong>Frontend:</strong> React 18, TailwindCSS, Lucide Icons, Vite &bull; <strong>Signaling Backend:</strong> Node.js, Express, Socket.IO &bull; <strong>Persistence:</strong> MongoDB Atlas &bull; <strong>Protocols:</strong> WebRTC, STUN, DTLS-SRTP</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: WHY PEERLY IS DIFFERENT -->
+    <div class="slide" data-slide="5">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">Competitive Advantage</div>
+          <h2 class="slide-title">Why Peerly is Different</h2>
+        </div>
+        <div class="slide-number-badge">Slide 5 / 10</div>
+      </div>
+      <div class="slide-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Feature / Metric</th>
+              <th>Commercial SFU (Zoom/Meet)</th>
+              <th>Standard WebRTC Projects</th>
+              <th>PEERLY (Our Platform)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Media Routing</strong></td>
+              <td>Centralized Media Server</td>
+              <td>Unmanaged P2P Mesh</td>
+              <td><span class="tag green">Decentralized Adaptive Mesh</span></td>
+            </tr>
+            <tr>
+              <td><strong>Server Bandwidth Cost</strong></td>
+              <td><span class="tag red">High ($$$ per GB)</span></td>
+              <td>Low</td>
+              <td><span class="tag green">Zero ($0 Media Transfer)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Privacy Guarantee</strong></td>
+              <td>Decrypted at Cloud Server</td>
+              <td>End-to-End</td>
+              <td><span class="tag green">Cryptographic DTLS-SRTP P2P</span></td>
+            </tr>
+            <tr>
+              <td><strong>Mobile Video Grid</strong></td>
+              <td>Rigid / Desktop-Centric</td>
+              <td>Broken / Stretched</td>
+              <td><span class="tag green">WhatsApp/imo Style (1–6)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Mesh Bandwidth Mgmt</strong></td>
+              <td>Server Transcoding</td>
+              <td><span class="tag red">None (Crashes at 4+)</span></td>
+              <td><span class="tag green">Dynamic Sender Profiles</span></td>
+            </tr>
+            <tr>
+              <td><strong>Installation Size</strong></td>
+              <td>150 MB+ Native Binary</td>
+              <td>Web Only</td>
+              <td><span class="tag gold">2 MB Installable PWA</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: WEBRTC FLOW -->
+    <div class="slide" data-slide="6">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">System Architecture</div>
+          <h2 class="slide-title">WebRTC Protocol & Signaling Flow</h2>
+        </div>
+        <div class="slide-number-badge">Slide 6 / 10</div>
+      </div>
+      <div class="slide-body">
+        <p class="subtitle">How two browsers establish an encrypted real-time media tunnel without intermediate media servers.</p>
+        <div class="grid-3">
+          <div class="card gold">
+            <h3>1. Signaling (Socket.IO)</h3>
+            <p>Peer A emits <code>join-room</code>. When Peer B joins, Peer B generates an <strong>SDP Offer</strong>. The Socket.IO server relays it to Peer A, which responds with an <strong>SDP Answer</strong>.</p>
+          </div>
+          <div class="card cyan">
+            <h3>2. NAT Traversal (STUN)</h3>
+            <p>Both peers contact Google's public STUN server (<code>stun.l.google.com:19302</code>) to determine their public reflexive IP addresses and ports, generating ICE candidates.</p>
+          </div>
+          <div class="card success">
+            <h3>3. Direct Media Tunnel</h3>
+            <p>Peers perform a cryptographic DTLS handshake directly. Audio and video tracks flow over Secure Real-Time Transport Protocol (SRTP). Signaling server can be disconnected.</p>
+          </div>
+        </div>
+        <div style="margin-top: 16px;">
+          <div class="card">
+            <h3>🛡️ Security & Disconnect Tolerance</h3>
+            <p>Implemented an 8-second disconnect grace window (<code>ROOM_LEAVE_GRACE_MS</code>) so temporary mobile network handovers or tab switches do not falsely trigger call drops.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: WHATSAPP/IMO STYLE GRID -->
+    <div class="slide" data-slide="7">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">UI/UX Innovation</div>
+          <h2 class="slide-title">WhatsApp/imo-Style Dynamic Grid Layout</h2>
+        </div>
+        <div class="slide-number-badge">Slide 7 / 10</div>
+      </div>
+      <div class="slide-body">
+        <p class="subtitle">Purpose-built 12-column mathematical grid engine providing adaptive layouts for 1 to 6 participants.</p>
+        <div class="grid-2">
+          <div class="card gold">
+            <h3>📱 Phone Portrait (360px – 430px)</h3>
+            <ul>
+              <li><strong>1 Peer:</strong> Fullscreen self view with preview controls.</li>
+              <li><strong>2 Peers:</strong> Remote user takes 100% fullscreen; local user is placed in a corner-snapping draggable PiP. Tap to swap!</li>
+              <li><strong>3 Peers:</strong> 1 full-width tile on top + 2 equal tiles side-by-side.</li>
+              <li><strong>4 Peers:</strong> Symmetrical 2×2 grid.</li>
+              <li><strong>5 Peers:</strong> 2 / 2 / 1 rows with last tile centered via offset.</li>
+              <li><strong>6 Peers:</strong> 2 columns × 3 rows (hard cap).</li>
+            </ul>
+          </div>
+          <div class="card cyan">
+            <h3>💻 Laptop & Desktop (1024px – 1920px)</h3>
+            <ul>
+              <li><strong>2 Peers:</strong> 50/50 side-by-side or remote focus.</li>
+              <li><strong>3 Peers:</strong> 2 tiles on top + 1 centered below.</li>
+              <li><strong>4 Peers:</strong> 2×2 balanced grid.</li>
+              <li><strong>5 Peers:</strong> 3 tiles on top + 2 centered below.</li>
+              <li><strong>6 Peers:</strong> 3 columns × 2 rows (cinematic 16:9).</li>
+              <li><strong>Collapsible Sidebar:</strong> Integrated chat slides out without squishing video tiles or introducing scrollbars.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: MESH BANDWIDTH MATH -->
+    <div class="slide" data-slide="8">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">Performance Engineering</div>
+          <h2 class="slide-title">Taming the Mesh Bandwidth Bottleneck</h2>
+        </div>
+        <div class="slide-number-badge">Slide 8 / 10</div>
+      </div>
+      <div class="slide-body">
+        <p class="subtitle">How Peerly prevents network collapse on 6-peer calls via dynamic WebRTC sender throttling.</p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Room Size (N)</th>
+              <th>Connections / Peer</th>
+              <th>Unmanaged Upload</th>
+              <th>Peerly Dynamic Profile</th>
+              <th>Resolution & Bitrate</th>
+              <th>Framerate Cap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>2 Peers (1:1)</strong></td>
+              <td>1 Connection</td>
+              <td>1.5 Mbps</td>
+              <td><span class="tag green">Full HD Profile</span></td>
+              <td>1280×720 @ 1500 kbps</td>
+              <td>30 fps</td>
+            </tr>
+            <tr>
+              <td><strong>3–4 Peers</strong></td>
+              <td>2–3 Connections</td>
+              <td>4.5 Mbps</td>
+              <td><span class="tag gold">Medium Profile</span></td>
+              <td>854×480 @ 600 kbps</td>
+              <td>24 fps</td>
+            </tr>
+            <tr>
+              <td><strong>5–6 Peers (Max)</strong></td>
+              <td>4–5 Connections</td>
+              <td><span class="tag red">7.5 Mbps (Crashes 4G)</span></td>
+              <td><span class="tag green">Compact Profile</span></td>
+              <td>640×360 @ 350 kbps</td>
+              <td>20 fps</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top: 16px;">
+          <div class="card success">
+            <h3>⚡ Engineering Impact</h3>
+            <p>By invoking <code>RTCRtpSender.setParameters()</code> with <code>scaleResolutionDownBy: 2.0</code> as peers join, overall device upload is compressed from <strong>7.5 Mbps down to 1.75 Mbps</strong> — a <strong>76% reduction in bandwidth</strong> with zero server transcode latency!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: TESTING & VERIFICATION -->
+    <div class="slide" data-slide="9">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">Quality Assurance</div>
+          <h2 class="slide-title">Rigorous Testing & Verification</h2>
+        </div>
+        <div class="slide-number-badge">Slide 9 / 10</div>
+      </div>
+      <div class="slide-body">
+        <p class="subtitle">Complete multi-tier test suite executed and validated across all project layers.</p>
+        <div class="grid-4">
+          <div class="card success">
+            <h3>🧪 Frontend Unit Tests</h3>
+            <p><strong>29 / 29 Passed</strong><br>Node.js test runner validating layout calculations, viewport detection, strength validators with <strong>93.6% line coverage</strong>.</p>
+          </div>
+          <div class="card success">
+            <h3>🛡️ Backend REST Tests</h3>
+            <p><strong>33 / 33 Passed</strong><br>Supertest suite verifying JWT rotation, NoSQL injection prevention, password security, and friendship lifecycles.</p>
+          </div>
+          <div class="card success">
+            <h3>📡 Socket.IO Integration</h3>
+            <p><strong>15 / 15 Passed</strong><br>Multi-client tests verifying batched ICE candidate relays, in-call chat persistence, and disconnect cleanup.</p>
+          </div>
+          <div class="card success">
+            <h3>🎭 Playwright E2E Mesh</h3>
+            <p><strong>3 / 3 Passed</strong><br>Automated Chromium virtual camera suite verifying 1→6 sequential joins, 7th peer room-full rejection, and mute sync.</p>
+          </div>
+        </div>
+        <div style="margin-top: 14px;">
+          <div class="card gold">
+            <h3>📐 Visual Regression Matrix (6 Viewports Passed)</h3>
+            <p>Automated Playwright assertions across Mobile (360px, 390px), Landscape (844px), Tablet (768px), Laptop (1366px), and Desktop (1920px) confirming zero page scroll.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: CONCLUSION & FUTURE SCOPE -->
+    <div class="slide" data-slide="10">
+      <div class="slide-header">
+        <div>
+          <div class="slide-category">Wrap-Up & Q&A</div>
+          <h2 class="slide-title">Conclusion & Future Roadmap</h2>
+        </div>
+        <div class="slide-number-badge">Slide 10 / 10</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card gold">
+            <h3>🏆 Key Accomplishments</h3>
+            <ul>
+              <li>Built a serverless, privacy-preserving video calling platform.</li>
+              <li>Eliminated expensive media server bandwidth costs ($0 media transfer).</li>
+              <li>Engineered a WhatsApp/imo-style dynamic grid for 1 to 6 participants.</li>
+              <li>Solved mesh bandwidth saturation via dynamic sender throttling.</li>
+              <li>Achieved 100% pass rate across 86 automated multi-tier tests.</li>
+            </ul>
+          </div>
+          <div class="card cyan">
+            <h3>🔮 Future Roadmap</h3>
+            <ul>
+              <li><strong>Coturn TURN Relay:</strong> Fallback relay to guarantee 99.9% traversal across strict corporate firewalls.</li>
+              <li><strong>Selective Forwarding Unit (SFU):</strong> Optional hybrid mode for large lecture halls (20+ students).</li>
+              <li><strong>AI Meeting Assistant:</strong> In-browser transcription and automated meeting minutes.</li>
+            </ul>
+          </div>
+        </div>
+        <div style="text-align: center; margin-top: 24px; padding: 16px; background: rgba(245, 158, 11, 0.08); border-radius: 14px; border: 1px solid rgba(245, 158, 11, 0.2);">
+          <h2 style="font-family: 'Space Grotesk', sans-serif; color: var(--gold); font-size: 1.6rem; margin-bottom: 4px;">Thank You! Any Questions?</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Rajarshi Rananjaya Sinh Institute of Management and Technology &bull; Dept of CSE</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SPEAKER NOTES POPUP -->
+  <div class="notes-modal" id="notesModal">
+    <h4>
+      <span>Speaker Notes</span>
+      <span style="cursor: pointer;" onclick="toggleNotes()">✕ Close</span>
+    </h4>
+    <p id="notesContent">Loading notes...</p>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <div class="controls-bar">
+    <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
+      <strong style="color: #FFF;">Peerly</strong> | RRSIMT Mini Project
+    </div>
+
+    <!-- Slide dots -->
+    <div class="slide-progress" id="slideDots"></div>
+
+    <div class="nav-buttons">
+      <button class="btn" onclick="toggleNotes()">🎙️ Notes</button>
+      <button class="btn" onclick="prevSlide()">← Prev</button>
+      <button class="btn primary" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    const notes = [
+      /* Slide 1 */ "Respected guide Mr. Manish Kumar Sir and esteemed members of the evaluation committee, good morning. I am Avneesh Kumar Mishra, and today I am honored to present my Mini Project titled 'Peerly' — a next-generation, serverless, peer-to-peer WebRTC video calling and real-time collaboration platform developed at Rajarshi Rananjaya Sinh Institute of Management and Technology. Over the next few minutes, I will walk you through the real-world communication challenges we faced, how Peerly solves them with modern browser technologies, why our platform is fundamentally different from traditional tools like Zoom and Google Meet, and how we engineered its responsive architecture.",
+      /* Slide 2 */ "To give you a roadmap of today's presentation: I will first address the core technical and economic bottlenecks in existing enterprise video software. Then I will demonstrate how Peerly eliminates these bottlenecks, detail our proprietary responsive grid system, explain how we solved bandwidth saturation for 6-peer calls, and finally review our exhaustive verification results.",
+      /* Slide 3 */ "When analyzing existing video calling platforms, we discovered three critical problems: First, centralized cloud media servers (SFUs) cost thousands of dollars every month to decode and forward video, making them inaccessible for lightweight deployment. Second, because those servers decode your stream, they possess the keys to inspect or record your data. Third, on mobile devices, most web calling apps suffer from severe UI degradation — video tiles get squished, page scrollbars appear, and video quality stutters as soon as more than two people join. We asked: Can we build a zero-cost, privacy-first platform that runs entirely in the browser with zero downloads and a smooth WhatsApp-grade UI?",
+      /* Slide 4 */ "Peerly's answer is an intelligent WebRTC mesh architecture. Instead of funneling video through expensive servers, Peerly establishes direct encrypted peer-to-peer UDP tunnels between user browsers. The server only handles lightweight JSON signaling messages. Once the two browsers exchange connection metadata, the media streams flow directly from device to device. We packaged this into an installable Progressive Web App (PWA) with instant guest access, so students or teachers can launch a call with just a link.",
+      /* Slide 5 */ "What makes Peerly truly unique? First, privacy: because we use direct DTLS-SRTP encryption, not even our backend administrator can see or hear your conversation. Second, cost: while Zoom pays millions for media servers, Peerly costs almost zero to operate because our server only routes tiny text signaling packets. Third, user experience: traditional WebRTC projects crash on mobile phones when 4 or 5 people join. Peerly actively monitors participant count and automatically throttles resolution and framerate so that a 6-peer call stays smooth on modest 4G connections.",
+      /* Slide 6 */ "Here is how a call is born in Peerly: When Bob enters Alice's room, Bob asks our Socket.IO server who is already present. The server replies with Alice's ID. Both browsers contact Google's public STUN server to discover their own public IP addresses. Bob creates an SDP Offer containing his supported codecs; the server relays it to Alice. Alice returns an SDP Answer and ICE candidates. Once candidate pairs match, the browsers bypass the server entirely and establish a direct peer-to-peer encrypted tunnel. Even if our server shuts down right after signaling, Alice and Bob can continue talking uninterrupted!",
+      /* Slide 7 */ "One of our greatest achievements in this project is the UI Grid Layout Engine, modeled after WhatsApp and imo. In mobile portrait mode with 2 people, we don't divide the screen in half — we give the remote person the full display and place your own face in a draggable, corner-snapping Picture-in-Picture window. If a 3rd person joins, it smoothly animates into a top single tile and two lower tiles. With 5 people, the last tile is mathematically centered. And the 7th person is greeted with a polite 'Room is full' notice to protect everyone's connection quality.",
+      /* Slide 8 */ "Here is the engineering problem that defeats most student WebRTC projects: in a mesh call of 6 people, every participant must upload their video 5 separate times. At full 720p, that demands 7.5 megabits per second of continuous upload — something standard mobile data simply cannot sustain. To solve this, Peerly implements dynamic sender constraint adaptation. When the room grows to 5 or 6 participants, Peerly calls the browser's WebRTC sender API to step down resolution to 360p and cap bitrate at 350 kbps. Total device upload is slashed from 7.5 Mbps down to just 1.75 Mbps, keeping the call completely stable.",
+      /* Slide 9 */ "To ensure Peerly is enterprise-grade, we subjected it to rigorous multi-tier automated testing. We developed a comprehensive test harness that includes Playwright end-to-end tests with synthetic virtual cameras and microphones. We simulated 6 automated browser instances simultaneously joining a call, verified bidirectional audio/video flow, verified that the 7th peer is gracefully blocked, tested audio mute propagation, and asserted visual responsiveness across 6 device viewports. All 86 tests pass cleanly with 93.6% line coverage.",
+      /* Slide 10 */ "In conclusion, Peerly proves that by leveraging modern WebRTC standards and smart frontend engineering, we can deliver high-quality, private, and responsive group video calling without exorbitant cloud server expenses. I would like to express my sincere gratitude to my project guide, Mr. Manish Kumar Sir, for his invaluable guidance and encouragement throughout this project, and to our department at RRSIMT for providing the resources to bring this idea to life. Thank you, and I am now open to your questions."
+    ];
+
+    let currentSlide = 1;
+    const totalSlides = 10;
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('slideDots');
+    const notesModal = document.getElementById('notesModal');
+    const notesContent = document.getElementById('notesContent');
+
+    // Create dots
+    for (let i = 1; i <= totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = `dot ${i === 1 ? 'active' : ''}`;
+      dot.onclick = () => goToSlide(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    function updateSlide() {
+      slides.forEach((s, idx) => {
+        s.classList.toggle('active', idx + 1 === currentSlide);
+      });
+      document.querySelectorAll('.dot').forEach((d, idx) => {
+        d.classList.toggle('active', idx + 1 === currentSlide);
+      });
+      notesContent.textContent = notes[currentSlide - 1];
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    function goToSlide(n) {
+      currentSlide = n;
+      updateSlide();
+    }
+
+    function toggleNotes() {
+      notesModal.classList.toggle('open');
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key === 'Escape') {
+        notesModal.classList.remove('open');
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>
