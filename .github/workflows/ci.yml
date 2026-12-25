@@ -8,11 +8,11 @@ on:
 
 jobs:
   test-frontend:
-    name: Frontend Unit & Integration Tests
+    name: Frontend Unit Tests & Build
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: chat-app/frontend
+        working-directory: frontend
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 20
           cache: 'npm'
-          cache-dependency-path: chat-app/frontend/package.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -31,14 +31,26 @@ jobs:
         run: npm test
 
       - name: Build Frontend (Vite)
+        env:
+          VITE_API_URL: http://localhost:5000
         run: npm run build
 
   test-backend:
     name: Backend API & Signaling Tests
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     defaults:
       run:
-        working-directory: chat-app/backend
+        working-directory: backend
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -48,16 +60,24 @@ jobs:
         with:
           node-version: 20
           cache: 'npm'
-          cache-dependency-path: chat-app/backend/package.json
+          cache-dependency-path: backend/package-lock.json
 
-      - name: Install dependencies
+      - name: Install backend dependencies
         run: npm ci
 
-      - name: Run Backend Tests
+      - name: Install frontend dependencies (socket.io-client used by socket.test.js)
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Backend API, Socket & Security Tests
         env:
           PORT: 5000
           NODE_ENV: test
-          JWT_ACCESS_SECRET: test_access_secret_key_12345
+          MONGO_URI: mongodb://127.0.0.1:27017/peerly_test
+          JWT_SECRET: test_access_secret_key_12345
           JWT_REFRESH_SECRET: test_refresh_secret_key_12345
           CLIENT_URL: http://localhost:5173
-        run: npm test
+        run: |
+          node tests/api.test.js
+          node tests/socket.test.js
+          node tests/security_edge.test.js
