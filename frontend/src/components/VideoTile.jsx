@@ -49,17 +49,24 @@ export default function VideoTile({
   avatarUrl,
   avatarName,
   className = "",
+  labelClassName = "bottom-2.5 left-2.5",
   style = {},
 }) {
   const videoRef = useRef(null);
   const [videoAspectRatio, setVideoAspectRatio] = useState(null);
+  const [hasFrame, setHasFrame] = useState(false);
   const longPressTimerRef = useRef(null);
+
+  useEffect(() => {
+    setHasFrame(false);
+  }, [stream]);
 
   const updateVideoAspectRatio = useCallback((node) => {
     if (!node) return;
     const width = node.videoWidth;
     const height = node.videoHeight;
     if (!width || !height) return;
+    setHasFrame(true);
     const nextRatio = width / height;
     setVideoAspectRatio((currentRatio) =>
       currentRatio && Math.abs(currentRatio - nextRatio) < 0.01 ? currentRatio : nextRatio
@@ -74,6 +81,9 @@ export default function VideoTile({
         if (node.srcObject !== stream) {
           node.srcObject = stream;
         }
+        if (node.videoWidth > 0 || node.readyState >= 2) {
+          setHasFrame(true);
+        }
         updateVideoAspectRatio(node);
         node.play?.().catch(() => {});
       }
@@ -86,6 +96,9 @@ export default function VideoTile({
       videoRef.current.muted = !!muted;
       if (videoRef.current.srcObject !== stream) {
         videoRef.current.srcObject = stream;
+      }
+      if (videoRef.current.videoWidth > 0 || videoRef.current.readyState >= 2) {
+        setHasFrame(true);
       }
       updateVideoAspectRatio(videoRef.current);
       videoRef.current.play?.().catch(() => {});
@@ -111,7 +124,9 @@ export default function VideoTile({
   const isShare = isScreenShare || stream?.getVideoTracks?.()[0]?.label?.toLowerCase().includes("screen");
   const videoFitMode = isShare ? "contain" : getVideoFitMode(videoAspectRatio, false);
   const showFailed = !stream && connState === "failed";
-  const isConnecting = !stream && (connState === "connecting" || connState === "reconnecting");
+  const isConnecting =
+    (!stream && (connState === "connecting" || connState === "reconnecting")) ||
+    (!!stream && !cameraOff && !hasFrame && connState !== "failed");
   const statusText = connState === "reconnecting" ? "Reconnecting…" : "Connecting…";
 
   return (
@@ -139,9 +154,11 @@ export default function VideoTile({
           playsInline
           muted={muted}
           onLoadedMetadata={(event) => updateVideoAspectRatio(event.currentTarget)}
+          onLoadedData={(event) => updateVideoAspectRatio(event.currentTarget)}
+          onPlaying={(event) => updateVideoAspectRatio(event.currentTarget)}
           onResize={(event) => updateVideoAspectRatio(event.currentTarget)}
           className={`w-full h-full pointer-events-none transition-opacity duration-200 ${
-            cameraOff ? "invisible opacity-0" : "visible opacity-100"
+            cameraOff ? "opacity-0" : "opacity-100"
           } ${
             videoFitMode === "contain"
               ? "object-contain bg-black/80"
@@ -226,7 +243,7 @@ export default function VideoTile({
 
       {/* Bottom Label and Mute Pill */}
       {label && (
-        <div className="absolute bottom-2.5 left-2.5 z-20 bg-black/65 backdrop-blur-md text-white text-[11px] sm:text-xs font-semibold px-2.5 py-1.5 rounded-lg ring-1 ring-white/10 flex items-center gap-1.5 max-w-[85%] truncate select-none shadow-md">
+        <div className={`absolute ${labelClassName} z-20 bg-black/65 backdrop-blur-md text-white text-[11px] sm:text-xs font-semibold px-2.5 py-1.5 rounded-lg ring-1 ring-white/10 flex items-center gap-1.5 max-w-[85%] truncate select-none shadow-md`}>
           <span className="truncate">{label}</span>
           {muted && <MicOff className="w-3 h-3 text-danger shrink-0" aria-label="Muted" />}
           {isShare && (

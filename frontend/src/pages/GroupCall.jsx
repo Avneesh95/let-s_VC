@@ -404,6 +404,14 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
   const [facingMode, setFacingMode] = useState("user");
   const [isCameraOn, setIsCameraOn] = useState(true);
   const [isMicOn, setIsMicOn] = useState(true);
+  const isCameraOnRef = useRef(true);
+  const isMicOnRef = useRef(true);
+  useEffect(() => {
+    isCameraOnRef.current = isCameraOn;
+  }, [isCameraOn]);
+  useEffect(() => {
+    isMicOnRef.current = isMicOn;
+  }, [isMicOn]);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [connectionQuality, setConnectionQuality] = useState("good");
   // Screen sharing is a desktop-browser feature in practice — iOS Safari
@@ -668,33 +676,25 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
             ...(prev[remoteUserId] || {}),
             stream: event.streams[0],
             connState: "connected",
-            // A freshly-received video track is very often still `muted`
-            // for the first moment or two (no frames decoded yet) — this
-            // was rendering as a plain black rectangle indistinguishable
-            // from broken, which is exactly what "minimize shows a blank
-            // screen" and "the caller's tile is just black" reports were.
-            // Seed the real state here so the UI can show the "Connecting…"
-            // placeholder instead of a false black frame.
-            ...(event.track.kind === "video" ? { remoteCameraOff: event.track.muted } : {}),
+            // Do NOT seed remoteCameraOff from event.track.muted — a newly
+            // received WebRTC video track almost always starts `muted: true`
+            // until the first keyframe decodes, which caused false "Camera off"
+            // placeholders for newly joined peers. Real camera/mic state is
+            // synced via `room-media-state` and cleared on `unmute`.
+            ...(event.track.kind === "video" && prev[remoteUserId]?.remoteCameraOff === undefined
+              ? { remoteCameraOff: false }
+              : {}),
           },
         }));
 
-        // Track the other side actually turning their camera on/off for as
-        // long as this connection lives — a MediaStreamTrack fires `mute`
-        // when its source stops delivering frames (camera disabled on
-        // their end, or the connection briefly stalls) and `unmute` the
-        // moment frames resume. Without listening for this, our UI had no
-        // way to distinguish "their camera is off" from "still blank/
-        // broken", so it always assumed video was showing even when the
-        // track was silently muted.
         if (event.track.kind === "video") {
-          const setCameraOff = (off) => {
+          event.track.onunmute = () => {
             setParticipants((prev) =>
-              prev[remoteUserId] ? { ...prev, [remoteUserId]: { ...prev[remoteUserId], remoteCameraOff: off } } : prev
+              prev[remoteUserId]
+                ? { ...prev, [remoteUserId]: { ...prev[remoteUserId], remoteCameraOff: false } }
+                : prev
             );
           };
-          event.track.onmute = () => setCameraOff(true);
-          event.track.onunmute = () => setCameraOff(false);
         }
         // Voice lag fix: by default a browser's jitter buffer adapts its
         // target delay upward whenever the network looks congested or
@@ -891,7 +891,7 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
       clearInterval(timer);
       previousStatsRef.current.clear();
     };
-  }, [localStream]);
+  }, [localStream, participants]);
 
   // Get camera/mic, then announce ourselves to the room
   useEffect(() => {
@@ -936,9 +936,17 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
         socket.emit("join-room", { roomCode, username: user.username });
       } catch (err) {
         console.error("getUserMedia failed:", err.name, err.message);
-        setError(
-          "Couldn't access camera/mic. Check browser permissions — and note this requires HTTPS (or localhost) if you're on a phone."
-        );
+        if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+          setError("Camera/microphone permission was denied. Allow access in your browser settings and reload to join.");
+        } else if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
+          setError("No camera or microphone was detected on this device.");
+        } else if (err.name === "NotReadableError" || err.name === "TrackStartError") {
+          setError("Your camera or microphone is currently in use by another application.");
+        } else {
+          setError(
+            "Couldn't access camera/mic. Check browser permissions — and note this requires HTTPS (or localhost) if you're on a phone."
+          );
+        }
       }
     })();
 
@@ -953,6 +961,12 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
     if (!socket) return;
 
     const handleExistingParticipants = async (list) => {
+      // Broadcast our current camera/mic state to everyone in the room
+      socket.emit("room-media-state", {
+        roomCode,
+        cameraOn: isCameraOnRef.current,
+        micOn: isMicOnRef.current,
+      });
       // We're the newcomer — introduce ourselves to everyone already here.
       // Each participant gets its own try/catch: one bad connection (e.g.
       // their side just dropped mid-handshake) shouldn't stop us from
@@ -981,6 +995,12 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
       // instead of an undefined state that renders as nothing recognizable.
       hadConnectedRef.current = true;
       setParticipants((prev) => ({ ...prev, [userId]: { username, stream: null, connState: "connecting" } }));
+      // Share our current camera/mic state so the newcomer sees accurate badges
+      socket.emit("room-media-state", {
+        roomCode,
+        cameraOn: isCameraOnRef.current,
+        micOn: isMicOnRef.current,
+      });
     };
 
     const handleRoomOffer = async ({ from, offer, username: offerUsername }) => {
@@ -1105,6 +1125,21 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
       }
     };
 
+    const handleMediaState = ({ userId, cameraOn, micOn }) => {
+      setParticipants((prev) =>
+        prev[userId]
+          ? {
+              ...prev,
+              [userId]: {
+                ...prev[userId],
+                remoteCameraOff: !cameraOn,
+                remoteMicOff: !micOn,
+              },
+            }
+          : prev
+      );
+    };
+
     socket.on("existing-participants", handleExistingParticipants);
     socket.on("user-joined-room", handleUserJoined);
     socket.on("room-offer", handleRoomOffer);
@@ -1115,6 +1150,7 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
     socket.on("call-error", handleCallError);
     socket.on("call-invite-response", handleInviteResponse);
     socket.on("room-chat-message", handleChatMessage);
+    socket.on("room-media-state", handleMediaState);
 
     return () => {
       socket.off("existing-participants", handleExistingParticipants);
@@ -1127,6 +1163,7 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
       socket.off("call-error", handleCallError);
       socket.off("call-invite-response", handleInviteResponse);
       socket.off("room-chat-message", handleChatMessage);
+      socket.off("room-media-state", handleMediaState);
     };
   }, [socket, createPeerConnection, scheduleStaleConnectionCheck]);
 
@@ -1250,12 +1287,29 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
     navigate(user ? "/chat" : "/");
   };
 
-  const toggleCamera = () => {
-    const track = localStream?.getVideoTracks()[0];
+  const toggleCamera = useCallback(() => {
+    const track = localStreamRef.current?.getVideoTracks()[0];
     if (!track) return;
     track.enabled = !track.enabled;
     setIsCameraOn(track.enabled);
-  };
+    socketRef.current?.emit("room-media-state", {
+      roomCode,
+      cameraOn: track.enabled,
+      micOn: isMicOnRef.current,
+    });
+  }, [roomCode]);
+
+  const toggleMic = useCallback(() => {
+    const track = localStreamRef.current?.getAudioTracks()[0];
+    if (!track) return;
+    track.enabled = !track.enabled;
+    setIsMicOn(track.enabled);
+    socketRef.current?.emit("room-media-state", {
+      roomCode,
+      cameraOn: isCameraOnRef.current,
+      micOn: track.enabled,
+    });
+  }, [roomCode]);
 
   // Keyboard shortcuts on desktop: M for mic, V for camera, C for chat
   useEffect(() => {
@@ -1274,14 +1328,7 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const toggleMic = () => {
-    const track = localStream?.getAudioTracks()[0];
-    if (!track) return;
-    track.enabled = !track.enabled;
-    setIsMicOn(track.enabled);
-  };
+  }, [toggleMic, toggleCamera]);
 
   const sendChatMessage = (e) => {
     e.preventDefault();
@@ -1555,7 +1602,8 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
         stream: p.stream,
         isLocal: false,
         isCameraOn: !p.remoteCameraOff,
-        isMicOn: true,
+        isMicOn: !p.remoteMicOff,
+        isMuted: !!p.remoteMicOff,
         isScreenShare: p.stream?.getVideoTracks?.()[0]?.label?.toLowerCase().includes("screen"),
         connState: p.connState,
         avatarUrl: p.avatarUrl,
@@ -1584,7 +1632,7 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
             onChange={(e) => setGuestName(e.target.value)}
             maxLength={30}
             autoFocus
-            className="rounded-lg px-3 py-2.5 text-sm text-callbg bg-white placeholder:text-callbg/40 focus:outline-none focus:ring-2 focus:ring-brand-light mt-1"
+            className="rounded-lg px-3 py-2.5 text-base sm:text-sm text-callbg bg-white placeholder:text-callbg/40 focus:outline-none focus:ring-2 focus:ring-brand-light mt-1"
           />
           {guestError && <p className="text-xs bg-danger/60 rounded px-2 py-1.5">{guestError}</p>}
           <button
@@ -1644,13 +1692,19 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
   return (
     <div
       data-layout={callLayout.mode}
-      className="h-dvh md:h-screen bg-callbg text-white relative overflow-hidden"
+      className="h-dvh bg-callbg text-white relative overflow-hidden"
       onPointerDown={bumpControlsVisible}
       onPointerMove={bumpControlsVisible}
     >
       {/* Video layer with re-flowing desktop layout when chat is open */}
       <div className={`h-full w-full flex ${chatOpen ? "md:pr-88 xl:md:pr-92" : ""} transition-all duration-300 ease-out`}>
-        <div className="flex-1 min-w-0 h-full relative pt-16 md:pt-20 pb-20 md:pb-24 px-1 sm:px-2 md:px-3 flex flex-col justify-center">
+        <div
+          className={`flex-1 min-w-0 h-full relative flex flex-col justify-center ${
+            participantCount === 2
+              ? "p-0 md:pt-16 md:pb-22 md:px-4 max-md:landscape:pt-12 max-md:landscape:pb-16"
+              : "pt-16 md:pt-20 pb-20 md:pb-24 px-1 sm:px-2 md:px-3 max-md:landscape:pt-12 max-md:landscape:pb-16"
+          }`}
+        >
           <VideoGrid participants={gridParticipants} chatOpen={chatOpen} />
 
           {/* Waiting / direct call status overlay for alone in room */}
@@ -1788,11 +1842,12 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
                     {new Date(m.timestamp || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-white/90 break-words break-all break-anywhere leading-relaxed mt-0.5 select-text">
+                <p className="text-xs sm:text-sm text-white/90 break-words leading-relaxed mt-0.5 select-text">
                   {m.text}
                 </p>
               </div>
             ))}
+            <div ref={chatBottomRef} />
           </div>
           <form onSubmit={sendChatMessage} className="p-3 border-t border-white/10 flex gap-2 bg-black/30">
             <input
@@ -1800,7 +1855,7 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Send message to room…"
-              className="flex-1 min-w-0 bg-white/10 text-white placeholder:text-white/40 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              className="flex-1 min-w-0 bg-white/10 text-white placeholder:text-white/40 rounded-xl px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
             <button
               type="submit"

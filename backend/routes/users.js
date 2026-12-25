@@ -6,7 +6,28 @@ const FriendRequest = require("../models/FriendRequest");
 const protect = require("../middleware/auth");
 const { storage } = require("../config/cloudinary");
 
-const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
+const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (ALLOWED_MIME_TYPES.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only JPEG, PNG, GIF, and WebP images are allowed"));
+    }
+  },
+});
+
+const handleAvatarUpload = (req, res, next) => {
+  upload.single("avatar")(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ message: err.message || "Avatar upload failed" });
+    }
+    next();
+  });
+};
 
 const router = express.Router();
 
@@ -187,7 +208,7 @@ router.put("/me/password", protect, async (req, res) => {
 
 // @route  POST /api/users/me/avatar
 // @desc   Upload a profile picture (same Cloudinary pipeline as chat images)
-router.post("/me/avatar", protect, upload.single("avatar"), async (req, res) => {
+router.post("/me/avatar", protect, handleAvatarUpload, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
 

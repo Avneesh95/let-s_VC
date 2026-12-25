@@ -408,6 +408,10 @@ function initSocket(io) {
     });
 
     socket.on("call-invite-response", ({ to, roomCode, accepted }) => {
+      const invite = pendingInvites.get(roomCode);
+      if (!invite || invite.calleeId !== socket.userId || invite.callerId !== to) {
+        return;
+      }
       pendingInvites.delete(roomCode);
       const targetSocketId = getSocketId(to);
       if (targetSocketId) {
@@ -514,6 +518,15 @@ function initSocket(io) {
         username: senderInfo?.username || "Unknown",
         text: text.trim().slice(0, 500),
         timestamp: Date.now(),
+      });
+    });
+
+    socket.on("room-media-state", ({ roomCode, cameraOn, micOn }) => {
+      if (!roomCode || socket.currentRoom !== roomCode) return;
+      socket.to(roomCode).emit("room-media-state", {
+        userId: socket.userId,
+        cameraOn: !!cameraOn,
+        micOn: !!micOn,
       });
     });
 

@@ -87,10 +87,10 @@ export default function VideoGrid({
   const displayParticipants = useMemo(() => participants.slice(0, 6), [participants]);
   const total = displayParticipants.length;
 
-  // Corner snap coordinates
+  // Corner snap coordinates (valid Tailwind v3 spacing classes clearing header & controls)
   const cornerClasses = {
-    "top-left": "top-18 left-3",
-    "top-right": "top-18 right-3",
+    "top-left": "top-16 left-3",
+    "top-right": "top-16 right-3",
     "bottom-left": "bottom-24 left-3",
     "bottom-right": "bottom-24 right-3",
   };
@@ -244,6 +244,7 @@ export default function VideoGrid({
             onRetry={primary.onRetry}
             avatarUrl={primary.avatarUrl}
             avatarName={primary.username}
+            labelClassName="bottom-24 left-3"
             className="w-full h-full rounded-none"
           />
         </div>
@@ -258,7 +259,7 @@ export default function VideoGrid({
               : "none",
             transition: pipDragRef.current.isDragging ? "none" : "transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), top 0.25s, left 0.25s, right 0.25s, bottom 0.25s",
           }}
-          className={`absolute ${cornerClasses[pipCorner]} z-30 w-28 sm:w-32 aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl ring-2 ring-brand/70 cursor-grab active:cursor-grabbing hover:scale-102`}
+          className={`absolute ${cornerClasses[pipCorner]} z-30 w-24 min-[375px]:w-28 sm:w-32 aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl ring-2 ring-brand/70 cursor-grab active:cursor-grabbing touch-none hover:scale-102`}
           title="Drag to reposition, tap to swap"
         >
           <VideoTile
@@ -292,7 +293,7 @@ export default function VideoGrid({
         <button
           onClick={() => setDesktopDuoMode("split")}
           aria-label="Switch to side-by-side view"
-          className="absolute top-5 right-5 z-40 bg-black/60 hover:bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-full ring-1 ring-white/20 text-xs font-medium text-white flex items-center gap-1.5 transition-all shadow-lg"
+          className="absolute top-3 left-1/2 -translate-x-1/2 z-40 bg-black/65 hover:bg-black/85 backdrop-blur-md px-3.5 py-1.5 rounded-full ring-1 ring-white/20 text-xs font-medium text-white flex items-center gap-1.5 transition-all shadow-lg cursor-pointer"
         >
           <LayoutGrid className="w-3.5 h-3.5" />
           <span>Side by side</span>
@@ -320,8 +321,9 @@ export default function VideoGrid({
 
         {/* Floating PiP in bottom-right */}
         <div
+          data-testid="desktop-pip"
           onClick={() => setSwappedPiP((prev) => !prev)}
-          className="absolute bottom-6 right-6 z-30 w-52 xl:w-60 aspect-video rounded-2xl overflow-hidden shadow-2xl ring-2 ring-brand/80 cursor-pointer hover:scale-105 transition-all"
+          className="absolute bottom-5 right-5 z-30 w-44 md:w-52 lg:w-56 xl:w-64 aspect-video rounded-2xl overflow-hidden shadow-2xl ring-2 ring-brand/80 cursor-pointer hover:scale-105 transition-transform duration-150"
           title="Click to swap views"
         >
           <VideoTile
@@ -345,16 +347,17 @@ export default function VideoGrid({
   }
 
   // --- GENERAL CSS GRID FOR 1 TO 6 PARTICIPANTS ---
-  const rowStyle = getGridRowStyle(total, mode);
+  const isPortraitTablet = mode === "desktop" && height > width;
+  const rowStyle = isPortraitTablet && total === 2 ? "grid-rows-2" : getGridRowStyle(total, mode);
 
   return (
     <div className={`relative w-full h-full flex flex-col p-2 sm:p-3 overflow-hidden ${className}`}>
-      {/* Desktop 2-Peer view mode switch */}
+      {/* Desktop 2-Peer view mode switch (centered top pill so it never overlaps tile Pin button) */}
       {mode === "desktop" && total === 2 && desktopDuoMode === "split" && (
         <button
           onClick={() => setDesktopDuoMode("pip")}
           aria-label="Switch to Picture-in-Picture view"
-          className="absolute top-5 right-5 z-20 bg-black/50 hover:bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-full ring-1 ring-white/15 text-xs font-medium text-white/90 flex items-center gap-1.5 transition-all shadow"
+          className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-black/60 hover:bg-black/80 backdrop-blur-md px-3.5 py-1.5 rounded-full ring-1 ring-white/15 text-xs font-medium text-white/90 flex items-center gap-1.5 transition-all shadow cursor-pointer"
         >
           <Maximize2 className="w-3.5 h-3.5" />
           <span>Picture-in-picture</span>
@@ -373,10 +376,18 @@ export default function VideoGrid({
       )}
 
       {/* CSS 12-Column Grid */}
-      <div className={`flex-1 min-h-0 w-full grid grid-cols-12 ${rowStyle} gap-2 sm:gap-3 transition-all duration-200 ease-out`}>
+      <div
+        className={`flex-1 min-h-0 w-full ${
+          mode === "desktop" && total === 2 && !isPortraitTablet ? "max-w-7xl mx-auto" : ""
+        } grid grid-cols-12 ${rowStyle} gap-2 sm:gap-3 transition-all duration-200 ease-out`}
+      >
         {displayParticipants.map((p, idx) => {
-          const colClass = getTileGridClass(idx, total, mode, isDesktopWide);
+          const colClass =
+            isPortraitTablet && total === 2
+              ? "col-span-12 h-full"
+              : getTileGridClass(idx, total, mode, isDesktopWide);
           const isSingle = total === 1;
+          const isDesktopSplitDuo = mode === "desktop" && total === 2 && !isPortraitTablet;
 
           return (
             <div
@@ -397,7 +408,13 @@ export default function VideoGrid({
                 onRetry={p.onRetry}
                 avatarUrl={p.avatarUrl}
                 avatarName={p.username}
-                className={isSingle ? "max-w-5xl max-h-[85vh] rounded-3xl" : "w-full h-full"}
+                className={
+                  isSingle
+                    ? "max-w-5xl max-h-[85vh] rounded-3xl"
+                    : isDesktopSplitDuo
+                    ? "w-full h-full max-h-[78dvh] rounded-2xl"
+                    : "w-full h-full"
+                }
               />
             </div>
           );
