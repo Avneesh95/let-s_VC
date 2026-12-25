@@ -933,7 +933,12 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
         }
         setLocalStream(stream);
         localStreamRef.current = stream;
-        socket.emit("join-room", { roomCode, username: user.username });
+        socket.emit("join-room", {
+          roomCode,
+          username: user.username,
+          cameraOn: isCameraOnRef.current,
+          micOn: isMicOnRef.current,
+        });
       } catch (err) {
         console.error("getUserMedia failed:", err.name, err.message);
         if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
@@ -973,9 +978,19 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
       // still connecting to everyone else in the list — letting one
       // failure throw out of the loop used to silently strand every
       // participant after the failed one with no connection at all.
-      for (const { userId, username } of list) {
+      for (const { userId, username, cameraOn, micOn } of list) {
         hadConnectedRef.current = true;
-        setParticipants((prev) => ({ ...prev, [userId]: { username, stream: null, connState: "connecting" } }));
+        setParticipants((prev) => ({
+          ...prev,
+          [userId]: {
+            ...(prev[userId] || {}),
+            username,
+            stream: prev[userId]?.stream || null,
+            connState: prev[userId]?.connState || "connecting",
+            ...(typeof cameraOn === "boolean" ? { remoteCameraOff: !cameraOn } : {}),
+            ...(typeof micOn === "boolean" ? { remoteMicOff: !micOn } : {}),
+          },
+        }));
         reconnectAttemptsLeft.current.set(userId, 2);
         try {
           const pc = createPeerConnection(userId);
@@ -989,12 +1004,22 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
       }
     };
 
-    const handleUserJoined = ({ userId, username }) => {
+    const handleUserJoined = ({ userId, username, cameraOn, micOn }) => {
       // Just for the UI list — we don't initiate; they'll send us an offer.
       // Include connState: "connecting" so VideoTile shows the right spinner
       // instead of an undefined state that renders as nothing recognizable.
       hadConnectedRef.current = true;
-      setParticipants((prev) => ({ ...prev, [userId]: { username, stream: null, connState: "connecting" } }));
+      setParticipants((prev) => ({
+        ...prev,
+        [userId]: {
+          ...(prev[userId] || {}),
+          username,
+          stream: prev[userId]?.stream || null,
+          connState: prev[userId]?.connState || "connecting",
+          ...(typeof cameraOn === "boolean" ? { remoteCameraOff: !cameraOn } : {}),
+          ...(typeof micOn === "boolean" ? { remoteMicOff: !micOn } : {}),
+        },
+      }));
       // Share our current camera/mic state so the newcomer sees accurate badges
       socket.emit("room-media-state", {
         roomCode,
@@ -1126,18 +1151,14 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
     };
 
     const handleMediaState = ({ userId, cameraOn, micOn }) => {
-      setParticipants((prev) =>
-        prev[userId]
-          ? {
-              ...prev,
-              [userId]: {
-                ...prev[userId],
-                remoteCameraOff: !cameraOn,
-                remoteMicOff: !micOn,
-              },
-            }
-          : prev
-      );
+      setParticipants((prev) => ({
+        ...prev,
+        [userId]: {
+          ...(prev[userId] || { username: "Participant", stream: null, connState: "connecting" }),
+          remoteCameraOff: !cameraOn,
+          remoteMicOff: !micOn,
+        },
+      }));
     };
 
     socket.on("existing-participants", handleExistingParticipants);
@@ -1206,7 +1227,12 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
       reconnectAttemptsLeft.current.clear();
       reconnectingPeers.current.clear();
       setParticipants({});
-      socket.emit("join-room", { roomCode, username: user.username });
+      socket.emit("join-room", {
+        roomCode,
+        username: user.username,
+        cameraOn: isCameraOnRef.current,
+        micOn: isMicOnRef.current,
+      });
     };
 
     socket.on("disconnect", handleDisconnect);

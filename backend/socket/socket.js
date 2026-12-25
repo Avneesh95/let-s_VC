@@ -187,9 +187,9 @@ const rooms = new Map();
 // server instead of peer-to-peer mesh.
 const MAX_ROOM_SIZE = 6;
 
-function joinRoom(roomCode, userId, username, socketId) {
+function joinRoom(roomCode, userId, username, socketId, cameraOn = true, micOn = true) {
   if (!rooms.has(roomCode)) rooms.set(roomCode, new Map());
-  rooms.get(roomCode).set(userId, { socketId, username });
+  rooms.get(roomCode).set(userId, { socketId, username, cameraOn, micOn });
 }
 
 function leaveRoom(roomCode, userId) {
@@ -204,7 +204,12 @@ function getRoomParticipants(roomCode, excludeUserId) {
   if (!room) return [];
   return Array.from(room.entries())
     .filter(([userId]) => userId !== excludeUserId)
-    .map(([userId, info]) => ({ userId, username: info.username }));
+    .map(([userId, info]) => ({
+      userId,
+      username: info.username,
+      cameraOn: info.cameraOn !== false,
+      micOn: info.micOn !== false,
+    }));
 }
 
 // Room membership grace period: how long we wait after a socket drops out
@@ -424,7 +429,7 @@ function initSocket(io) {
     // media. The joining user always initiates the connection to everyone
     // already in the room; that keeps "who offers to whom" simple and
     // avoids two peers both offering to each other at once (glare).
-    socket.on("join-room", ({ roomCode, username }) => {
+    socket.on("join-room", ({ roomCode, username, cameraOn = true, micOn = true }) => {
       if (!isValidRoomCode(roomCode) || typeof username !== "string" || !username.trim()) {
         socket.emit("room-error", { message: "Invalid room details" });
         return;
@@ -442,14 +447,19 @@ function initSocket(io) {
 
       socket.currentRoom = roomCode;
       const existingParticipants = getRoomParticipants(roomCode, socket.userId);
-      joinRoom(roomCode, socket.userId, username.trim().slice(0, 40), socket.id);
+      joinRoom(roomCode, socket.userId, username.trim().slice(0, 40), socket.id, cameraOn !== false, micOn !== false);
       socket.join(roomCode);
 
       // Tell the newcomer who's already here — they'll create offers to each
       socket.emit("existing-participants", existingParticipants);
       // Tell everyone already here that someone new arrived (for UI only —
       // they don't initiate anything, they just wait for the newcomer's offer)
-      socket.to(roomCode).emit("user-joined-room", { userId: socket.userId, username });
+      socket.to(roomCode).emit("user-joined-room", {
+        userId: socket.userId,
+        username,
+        cameraOn: cameraOn !== false,
+        micOn: micOn !== false,
+      });
     });
 
     socket.on("leave-room", () => {
@@ -523,6 +533,12 @@ function initSocket(io) {
 
     socket.on("room-media-state", ({ roomCode, cameraOn, micOn }) => {
       if (!roomCode || socket.currentRoom !== roomCode) return;
+      const room = rooms.get(roomCode);
+      const member = room?.get(socket.userId);
+      if (member) {
+        member.cameraOn = !!cameraOn;
+        member.micOn = !!micOn;
+      }
       socket.to(roomCode).emit("room-media-state", {
         userId: socket.userId,
         cameraOn: !!cameraOn,
