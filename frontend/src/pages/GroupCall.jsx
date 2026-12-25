@@ -1727,8 +1727,8 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
         <div
           className={`flex-1 min-w-0 h-full relative flex flex-col justify-center ${
             participantCount === 2
-              ? "p-0 md:pt-16 md:pb-22 md:px-4 max-md:landscape:pt-12 max-md:landscape:pb-16"
-              : "pt-16 md:pt-20 pb-20 md:pb-24 px-1 sm:px-2 md:px-3 max-md:landscape:pt-12 max-md:landscape:pb-16"
+              ? "p-0 md:pt-16 md:pb-24 md:px-4 max-md:landscape:pt-12 max-md:landscape:pb-20 max-md:landscape:px-2"
+              : "pt-16 md:pt-20 pb-20 md:pb-24 px-1 sm:px-2 md:px-3 max-md:landscape:pt-12 max-md:landscape:pb-20"
           }`}
         >
           <VideoGrid participants={gridParticipants} chatOpen={chatOpen} />

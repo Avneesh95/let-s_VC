@@ -124,9 +124,7 @@ export default function VideoTile({
   const isShare = isScreenShare || stream?.getVideoTracks?.()[0]?.label?.toLowerCase().includes("screen");
   const videoFitMode = isShare ? "contain" : getVideoFitMode(videoAspectRatio, false);
   const showFailed = !stream && connState === "failed";
-  const isConnecting =
-    (!stream && (connState === "connecting" || connState === "reconnecting")) ||
-    (!!stream && !cameraOff && !hasFrame && connState !== "failed");
+  const isConnecting = !stream && (connState === "connecting" || connState === "reconnecting");
   const statusText = connState === "reconnecting" ? "Reconnecting…" : "Connecting…";
 
   return (
