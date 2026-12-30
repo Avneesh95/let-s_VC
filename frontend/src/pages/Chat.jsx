@@ -4,6 +4,7 @@ import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import { useSocket } from "../context/SocketContext";
 import { useCallInvite } from "../context/CallInviteContext";
+import { useToast } from "../components/ui/Toast";
 import { requestNotificationPermission, showNotification } from "../utils/notifications";
 import { playSendSound, playReceiveSound } from "../utils/soundEffects";
 import Sidebar from "../components/Sidebar";
@@ -13,6 +14,7 @@ export default function Chat() {
   const { user, logout } = useAuth();
   const { socket, onlineUsers } = useSocket();
   const { callFriend } = useCallInvite();
+  const { showToast } = useToast();
 
   const [users, setUsers] = useState([]);
   const [activeUser, setActiveUser] = useState(null);
@@ -173,7 +175,7 @@ export default function Chat() {
         return prev;
       });
     };
-    const handleMessageError = ({ message }) => alert(message);
+    const handleMessageError = ({ message }) => showToast(message, "error");
     const handleReactionUpdated = ({ messageId, reactions }) => {
       setMessages((prev) => prev.map((m) => (m._id === messageId ? { ...m, reactions } : m)));
     };
@@ -211,7 +213,7 @@ export default function Chat() {
       await api.post(`/friends/request/${userId}`);
       refreshUsers();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to send request");
+      showToast(err.response?.data?.message || "Failed to send request", "error");
     }
   };
 
@@ -220,7 +222,7 @@ export default function Chat() {
       await api.post(`/friends/accept/${requestId}`);
       refreshUsers();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to accept request");
+      showToast(err.response?.data?.message || "Failed to accept request", "error");
     }
   };
 
@@ -229,7 +231,7 @@ export default function Chat() {
       await api.post(`/friends/reject/${requestId}`);
       refreshUsers();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to reject request");
+      showToast(err.response?.data?.message || "Failed to reject request", "error");
     }
   };
 

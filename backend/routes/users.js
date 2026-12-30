@@ -158,18 +158,22 @@ router.get("/search", protect, async (req, res) => {
 router.put("/me", protect, async (req, res) => {
   try {
     const { username } = req.body;
-    if (!username?.trim()) {
+    if (typeof username !== "string" || !username.trim()) {
       return res.status(400).json({ message: "Username is required" });
     }
+    const cleanUsername = username.trim();
+    if (cleanUsername.length < 2 || cleanUsername.length > 30) {
+      return res.status(400).json({ message: "Username must be between 2 and 30 characters" });
+    }
 
-    const existing = await User.findOne({ username: username.trim(), _id: { $ne: req.userId } });
+    const existing = await User.findOne({ username: cleanUsername, _id: { $ne: req.userId } });
     if (existing) {
       return res.status(400).json({ message: "That username is already taken" });
     }
 
     const user = await User.findByIdAndUpdate(
       req.userId,
-      { username: username.trim() },
+      { username: cleanUsername },
       { new: true }
     ).select("username email avatarColor avatarUrl");
 

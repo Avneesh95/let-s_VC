@@ -5,58 +5,56 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Brand/accent colors stay constant across themes — only surfaces
-        // and text flip. paper/ink/surface/line are driven by CSS
-        // variables (defined in index.css) so toggling the `dark` class
-        // on <html> re-themes the whole app without per-component
-        // dark: variants everywhere.
         brand: {
-          DEFAULT: "#F4600F", // vivid burnt orange — the primary brand color
+          DEFAULT: "#F4600F",
           dark: "#C2440A",
           light: "#FB8A3C",
+          soft: "rgb(var(--color-brand-soft) / <alpha-value>)",
         },
         gold: {
-          DEFAULT: "#FFA733", // warm amber-orange — the secondary accent, used sparingly
-          light: "#FFC069",
-          dark: "#C9791C",
+          DEFAULT: "#F59E0B",
+          light: "#FBBF24",
+          dark: "#B45309",
         },
-        // Reused for "live" states (online dot, active screen-share) —
-        // a warm amber glow that stays in the orange family instead of a
-        // stock neon green or gamer-app cyan.
-        neon: "#FFB454",
-        accent: "#FFA733",
-        danger: "#B23B33",
-        // Video call screens stay dark regardless of the app's light/dark
-        // theme (same convention Zoom, WhatsApp, and every other calling
-        // UI follows) — this is a fixed color, not a CSS variable, so it
-        // never flips when the user toggles light/dark mode.
-        callbg: "#0A0A0A",
+        accent: "#F4600F",
+        danger: "rgb(var(--color-danger) / <alpha-value>)",
+        success: "rgb(var(--color-success) / <alpha-value>)",
+        warning: "rgb(var(--color-warning) / <alpha-value>)",
+        callbg: "rgb(var(--color-call-bg) / <alpha-value>)",
+        callsurface: "rgb(var(--color-call-surface) / <alpha-value>)",
         paper: "rgb(var(--color-paper) / <alpha-value>)",
         ink: "rgb(var(--color-ink) / <alpha-value>)",
+        inkmuted: "rgb(var(--color-ink-muted) / <alpha-value>)",
         surface: "rgb(var(--color-surface) / <alpha-value>)",
+        elevated: "rgb(var(--color-surface-elevated) / <alpha-value>)",
+        muted: "rgb(var(--color-muted) / <alpha-value>)",
         line: "rgb(var(--color-line) / <alpha-value>)",
         chatbg: "rgb(var(--color-chatbg) / <alpha-value>)",
         bubbleOwn: "rgb(var(--color-bubble-own) / <alpha-value>)",
       },
       fontFamily: {
-        display: ["'Space Grotesk'", "sans-serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
-        // A warm, editorial serif reserved for the handful of headline
-        // moments (auth screens, empty states) that should feel like a
-        // considered greeting rather than app chrome.
-        serif: ["'Fraunces'", "serif"],
+        sans: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        display: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        serif: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+      },
+      borderRadius: {
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+        xl: "var(--radius-xl)",
+        "2xl": "var(--radius-2xl)",
       },
       boxShadow: {
-        neon: "0 0 14px rgb(255 167 51 / 0.45), 0 0 2px rgb(255 167 51 / 0.75)",
-        "neon-brand": "0 0 22px rgb(244 96 15 / 0.45)",
-        // Layered, low-contrast depth for cards and modals — the kind of
-        // shadow that reads as "considered" rather than a flat drop-shadow.
-        premium: "0 1px 2px rgb(0 0 0 / 0.04), 0 12px 28px -8px rgb(0 0 0 / 0.16), 0 3px 8px -3px rgb(0 0 0 / 0.08)",
-        "premium-lg": "0 24px 64px -12px rgb(0 0 0 / 0.35), 0 8px 24px -8px rgb(0 0 0 / 0.22)",
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+        neon: "0 0 14px rgb(244 96 15 / 0.35), 0 0 2px rgb(244 96 15 / 0.65)",
+        "neon-brand": "0 4px 20px rgb(244 96 15 / 0.35)",
+        premium: "var(--shadow-md)",
+        "premium-lg": "var(--shadow-lg)",
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg, #F4600F 0%, #A5390A 100%)",
-        "gold-gradient": "linear-gradient(135deg, #FFC069 0%, #C9791C 100%)",
+        "brand-gradient": "linear-gradient(135deg, #F4600F 0%, #D94E08 100%)",
       },
     },
   },

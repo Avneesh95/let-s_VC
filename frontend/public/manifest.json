@@ -1,12 +1,12 @@
 {
   "name": "Peerly",
   "short_name": "Peerly",
-  "description": "Real-time chat and video calling.",
+  "description": "Private peer-to-peer WebRTC video calling, screen sharing, and real-time chat.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#FAF8F4",
+  "orientation": "any",
+  "background_color": "#0A0C10",
   "theme_color": "#F4600F",
   "icons": [
     {

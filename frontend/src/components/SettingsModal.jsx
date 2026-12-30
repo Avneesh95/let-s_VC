@@ -94,8 +94,8 @@ export default function SettingsModal({ onClose }) {
         setAudioInputs(devices.filter((d) => d.kind === "audioinput"));
         setVideoInputs(devices.filter((d) => d.kind === "videoinput"));
         setAudioOutputs(devices.filter((d) => d.kind === "audiooutput"));
-      } catch (err) {
-        console.debug("Could not enumerate media devices:", err);
+      } catch {
+        // Device enumeration is optional
       }
     }
     loadDevices();
@@ -198,29 +198,26 @@ export default function SettingsModal({ onClose }) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       const ctx = new AudioContextClass();
       const analyser = ctx.createAnalyser();
-      const microphone = ctx.createMediaStreamSource(stream);
-      const javascriptNode = ctx.createScriptProcessor(2048, 1, 1);
-
       analyser.smoothingTimeConstant = 0.8;
-      analyser.fftSize = 1024;
-
+      analyser.fftSize = 256;
+      const microphone = ctx.createMediaStreamSource(stream);
       microphone.connect(analyser);
-      analyser.connect(javascriptNode);
-      javascriptNode.connect(ctx.destination);
 
-      javascriptNode.onaudioprocess = () => {
-        const array = new Uint8Array(analyser.frequencyBinCount);
-        analyser.getByteFrequencyData(array);
-        let values = 0;
-        const length = array.length;
-        for (let i = 0; i < length; i++) {
-          values += array[i];
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+      const tick = () => {
+        if (!micStreamRef.current) {
+          ctx.close().catch(() => {});
+          return;
         }
-        const average = values / length;
-        setMicLevel(Math.min(100, Math.round((average / 128) * 100)));
+        analyser.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+        setMicLevel(Math.min(100, Math.round((sum / dataArray.length / 128) * 100)));
+        animFrameRef.current = requestAnimationFrame(tick);
       };
-    } catch (err) {
-      alert("Could not access microphone for testing");
+      animFrameRef.current = requestAnimationFrame(tick);
+    } catch {
+      setPushError("Could not access microphone for testing");
     }
   };
 

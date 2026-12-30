@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const asyncHandler = require("../middleware/asyncHandler");
@@ -5,22 +6,72 @@ const socketModule = require("../socket/socket");
 
 const router = express.Router();
 
+const DEFAULT_STUN_SERVERS = [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:stun1.l.google.com:19302" },
+  { urls: "stun:stun.cloudflare.com:3478" },
+  { urls: "stun:global.stun.twilio.com:3478" },
+];
+
+// Verifies either a normal access JWT or a guest JWT (since guests can join
+// video rooms and also need ICE/TURN credentials).
+function protectRoomUser(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "Not authorized, no token" });
+  }
+  try {
+    const token = authHeader.split(" ")[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (!decoded.id || decoded.purpose === "call-decline") {
+      return res.status(401).json({ message: "Invalid token" });
+    }
+    req.userId = decoded.id;
+    next();
+  } catch {
+    return res.status(401).json({ message: "Not authorized, token invalid" });
+  }
+}
+
+function buildTurnServerConfig(userId) {
+  const rawUrls = process.env.TURN_URLS;
+  const secret = process.env.TURN_SECRET;
+  if (!rawUrls || !secret) return null;
+
+  const urls = rawUrls
+    .split(",")
+    .map((u) => u.trim())
+    .filter(Boolean);
+  if (!urls.length) return null;
+
+  const ttlSeconds = Math.max(60, Number(process.env.TURN_TTL_SECONDS) || 3600);
+  const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const username = `${expiresAt}:${String(userId).slice(0, 32)}`;
+  const credential = crypto.createHmac("sha1", secret).update(username).digest("base64");
+
+  return { urls, username, credential };
+}
+
+// @route  GET /api/calls/ice-servers
+// @desc   Returns STUN servers plus short-lived HMAC-SHA1 TURN credentials
+//         (Coturn use-auth-secret format) when TURN_URLS and TURN_SECRET are
+//         configured. Falls back gracefully to STUN-only otherwise.
+router.get("/ice-servers", protectRoomUser, (req, res) => {
+  const turnServer = buildTurnServerConfig(req.userId);
+  const iceServers = turnServer
+    ? [...DEFAULT_STUN_SERVERS, turnServer]
+    : [...DEFAULT_STUN_SERVERS];
+
+  res.json({
+    iceServers,
+    iceCandidatePoolSize: 10,
+    turnConfigured: !!turnServer,
+  });
+});
+
 // @route  POST /api/calls/decline
 // @desc   Relays "call declined" to the caller when the callee taps
 //         Decline on a push notification with the app fully closed.
-//
-//         Why this exists: a service worker handling that tap has no live
-//         Socket.IO connection (that's the whole reason push was needed —
-//         the app has no open tab/socket at all) and can't read the JWT
-//         from localStorage either, since a service worker runs in a
-//         separate context with no access to it. It can't use the normal
-//         `protect` auth middleware.
-//
-//         Instead it authenticates with a token scoped to exactly one
-//         call: signed server-side when the push was sent (see
-//         sendCallPush in socket/socket.js), naming only that call's room
-//         and caller, expiring with the ring window. It can decline that
-//         one call and nothing else — it's not a general-purpose credential.
 router.post(
   "/decline",
   asyncHandler(async (req, res) => {
@@ -31,9 +82,6 @@ router.post(
     try {
       payload = jwt.verify(token, process.env.JWT_SECRET);
     } catch {
-      // Expired is the common case here (ring window passed) — not
-      // worth distinguishing from a malformed/tampered token, since
-      // either way there's nothing left to decline.
       return res.status(401).json({ message: "This call is no longer active" });
     }
     if (payload.purpose !== "call-decline" || !payload.roomCode || !payload.from) {
@@ -41,9 +89,6 @@ router.post(
     }
 
     socketModule.relayCallDeclined(payload.from, payload.roomCode);
-    // Always 200 even if the caller had already gone offline by the time
-    // this arrived — from the callee's device's point of view, declining
-    // succeeded either way; there's no meaningful retry it could do.
     res.json({ message: "Declined" });
   })
 );

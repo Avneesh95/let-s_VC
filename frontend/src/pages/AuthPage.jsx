@@ -77,14 +77,14 @@ export default function AuthPage({ initialMode = "login" }) {
   };
 
   return (
-    <div className="min-h-dvh bg-[#eef2f6] dark:bg-[#0c0f14] flex items-center justify-center p-4 sm:p-6 transition-colors duration-200">
+    <div className="min-h-dvh bg-paper flex items-center justify-center p-4 sm:p-6 transition-colors duration-200 relative">
       <div className="absolute top-4 right-4 z-30">
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-5xl overflow-hidden rounded-[28px] border border-line/10 bg-surface shadow-[0_20px_60px_rgba(15,23,42,0.12)]">
+      <div className="w-full max-w-5xl overflow-hidden rounded-2xl border border-line bg-surface shadow-lg">
         <div className="grid md:grid-cols-[1.1fr_1.2fr]">
-          <aside className="hidden md:flex flex-col justify-between bg-gradient-to-br from-[#ffa94d] via-[#fa7b17] to-[#f4600f] p-8 text-white">
+          <aside className="hidden md:flex flex-col justify-between bg-brand-gradient p-8 text-white">
             <div>
               <Link to="/" className="inline-flex items-center text-lg font-semibold tracking-[0.2em] uppercase">
                 Peerly
@@ -118,8 +118,8 @@ export default function AuthPage({ initialMode = "login" }) {
                   key={key}
                   type="button"
                   onClick={() => switchMode(key)}
-                  className={`flex-1 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
-                    mode === key ? "bg-white text-ink shadow-sm" : "text-ink/60 hover:text-ink"
+                  className={`flex-1 min-h-[40px] rounded-full px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+                    mode === key ? "bg-surface text-ink shadow-sm" : "text-inkmuted hover:text-ink"
                   }`}
                 >
                   {label}
@@ -146,8 +146,8 @@ export default function AuthPage({ initialMode = "login" }) {
                       onChange={(event) => setField("username", event.target.value)}
                       placeholder="Username"
                       autoComplete="username"
-                      className={`w-full rounded-full border bg-paper py-3 pl-11 pr-4 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 ${
-                        errors.username ? "border-danger/40 ring-danger/40" : "border-line/10 focus:ring-brand/40"
+                      className={`w-full min-h-[44px] rounded-xl border bg-paper py-2.5 pl-11 pr-4 text-base sm:text-sm text-ink placeholder:text-inkmuted/70 focus:outline-none focus:ring-2 ${
+                        errors.username ? "border-danger/60 focus:ring-danger/40" : "border-line focus:ring-brand/40"
                       }`}
                     />
                   </div>
@@ -168,8 +168,8 @@ export default function AuthPage({ initialMode = "login" }) {
                     autoComplete={mode === "login" ? "email" : "new-email"}
                     autoCapitalize="none"
                     spellCheck="false"
-                    className={`w-full rounded-full border bg-paper py-3 pl-11 pr-4 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 ${
-                      errors.email ? "border-danger/40 ring-danger/40" : "border-line/10 focus:ring-brand/40"
+                    className={`w-full min-h-[44px] rounded-xl border bg-paper py-2.5 pl-11 pr-4 text-base sm:text-sm text-ink placeholder:text-inkmuted/70 focus:outline-none focus:ring-2 ${
+                      errors.email ? "border-danger/60 focus:ring-danger/40" : "border-line focus:ring-brand/40"
                     }`}
                   />
                 </div>
@@ -183,8 +183,8 @@ export default function AuthPage({ initialMode = "login" }) {
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
                 error={errors.password}
                 leftIcon
-                inputClassName={`w-full rounded-full border bg-paper py-3 pl-11 pr-11 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 ${
-                  errors.password ? "border-danger/40 ring-danger/40" : "border-line/10 focus:ring-brand/40"
+                inputClassName={`w-full min-h-[44px] rounded-xl border bg-paper py-2.5 pl-11 pr-11 text-base sm:text-sm text-ink placeholder:text-inkmuted/70 focus:outline-none focus:ring-2 ${
+                  errors.password ? "border-danger/60 focus:ring-danger/40" : "border-line focus:ring-brand/40"
                 }`}
               />
 

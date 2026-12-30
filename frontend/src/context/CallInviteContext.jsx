@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSocket } from "./SocketContext";
 import { useAuth } from "./AuthContext";
+import { useToast } from "../components/ui/Toast";
 import generateRoomCode from "../utils/generateRoomCode";
 import { requestNotificationPermission, showNotification } from "../utils/notifications";
 import { startRingtone, stopRingtone } from "../utils/ringtone";
@@ -16,6 +17,7 @@ const CallInviteContext = createContext(null);
 export function CallInviteProvider({ children }) {
   const { socket } = useSocket();
   const { user } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [incomingInvite, setIncomingInvite] = useState(null); // { from, roomCode, callerName, callerAvatarColor, callerAvatarUrl }
@@ -142,7 +144,7 @@ export function CallInviteProvider({ children }) {
 
   const callFriend = (targetUser) => {
     if (!socket) {
-      alert("Not connected to the server yet — please wait a moment and try again.");
+      showToast("Not connected to the server yet — please wait a moment and try again.", "error");
       return;
     }
     const roomCode = generateRoomCode();

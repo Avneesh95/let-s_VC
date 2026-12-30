@@ -435,9 +435,18 @@ function initSocket(io) {
         return;
       }
       const room = rooms.get(roomCode);
-      if (room && room.size >= MAX_ROOM_SIZE) {
+      const existingMember = room?.get(socket.userId);
+      if (room && !existingMember && room.size >= MAX_ROOM_SIZE) {
         socket.emit("room-error", { message: `Room is full (max ${MAX_ROOM_SIZE} participants)` });
         return;
+      }
+
+      // Duplicate tab in the same room: notify the previous tab so it knows
+      // this newer tab took over the room connection.
+      if (existingMember && existingMember.socketId && existingMember.socketId !== socket.id) {
+        io.to(existingMember.socketId).emit("room-error", {
+          message: "You joined this room from another tab or device.",
+        });
       }
 
       // If this same user was mid-grace-period from a just-dropped socket

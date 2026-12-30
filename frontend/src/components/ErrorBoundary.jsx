@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { RefreshCw, AlertTriangle } from "lucide-react";
 import Logo from "./Logo";
 
 export default class ErrorBoundary extends Component {
@@ -12,24 +13,32 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error("Uncaught error:", error, info);
+    if (import.meta.env.DEV) {
+      console.error("Uncaught error:", error, info);
+    }
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="h-dvh flex items-center justify-center bg-paper px-4">
-          <div className="text-center flex flex-col items-center gap-3 max-w-sm">
+        <div className="min-h-dvh flex items-center justify-center bg-paper text-ink px-4">
+          <div className="text-center flex flex-col items-center gap-4 max-w-sm bg-surface border border-line rounded-2xl p-8 shadow-md">
             <Logo size="md" />
-            <p className="text-ink/60 text-sm">
-              Something went wrong. Try reloading the page — if it keeps happening, your camera
-              or microphone permissions might be the cause.
-            </p>
+            <span className="w-12 h-12 rounded-2xl bg-danger/10 text-danger flex items-center justify-center">
+              <AlertTriangle className="w-6 h-6" />
+            </span>
+            <div className="space-y-1">
+              <h1 className="text-lg font-bold text-ink">Something went wrong</h1>
+              <p className="text-inkmuted text-sm leading-relaxed">
+                Try reloading the page. If this keeps happening, check your camera or microphone permissions.
+              </p>
+            </div>
             <button
               onClick={() => window.location.reload()}
-              className="mt-2 bg-brand hover:bg-brand-dark transition-colors text-white font-semibold rounded-lg px-5 py-2 text-sm"
+              className="min-h-[44px] bg-brand hover:bg-brand-dark transition-colors text-white font-semibold rounded-xl px-5 py-2.5 text-sm inline-flex items-center gap-2 cursor-pointer"
             >
-              Reload
+              <RefreshCw className="w-4 h-4" />
+              Reload page
             </button>
           </div>
         </div>

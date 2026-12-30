@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSocket } from "../context/SocketContext";
-import ICE_SERVERS from "../utils/iceServers";
+import ICE_SERVERS, { fetchIceServers } from "../utils/iceServers";
 import { startRingback, stopRingtone, playMessageTone } from "../utils/ringtone";
 import { classifyConnectionQuality, getMediaConstraintCandidates, getQualityProfile, getQualityProfileByParticipantCount, getVideoFitMode, isMobileViewport } from "../utils/callMedia";
 
@@ -632,9 +632,11 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
     handleStuckConnectionRef.current = handleStuckConnection;
   }, [handleStuckConnection]);
 
+  const iceConfigRef = useRef(ICE_SERVERS);
+
   const createPeerConnection = useCallback(
     (remoteUserId) => {
-      const pc = new RTCPeerConnection(ICE_SERVERS);
+      const pc = new RTCPeerConnection(iceConfigRef.current);
 
       pc.onicecandidate = (event) => {
         if (event.candidate) {
@@ -916,9 +918,28 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
         // and then letting each peer connection's encoder scale down
         // (via scaleResolutionDownBy) for larger rooms is cheaper than
         // re-calling getUserMedia at different resolutions per room size.
+        const preferredCam = localStorage.getItem("peerly_preferred_cam");
+        const preferredMic = localStorage.getItem("peerly_preferred_mic");
+
+        // Fetch short-lived TURN credentials from backend if configured
+        const serverIce = await fetchIceServers();
+        if (!cancelled) iceConfigRef.current = serverIce;
+
         let stream;
         let lastMediaError;
-        for (const constraints of getMediaConstraintCandidates()) {
+        const candidates = getMediaConstraintCandidates();
+        if (preferredCam || preferredMic) {
+          const base = candidates[0] || { video: true, audio: true };
+          candidates.unshift({
+            video: preferredCam && typeof base.video === "object"
+              ? { ...base.video, deviceId: { ideal: preferredCam } }
+              : base.video,
+            audio: preferredMic && typeof base.audio === "object"
+              ? { ...base.audio, deviceId: { ideal: preferredMic } }
+              : base.audio,
+          });
+        }
+        for (const constraints of candidates) {
           try {
             stream = await navigator.mediaDevices.getUserMedia(constraints);
             break;
@@ -1507,10 +1528,10 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
         });
         localStreamRef.current = new MediaStream([restoredTrack, ...localStream.getAudioTracks()]);
         setLocalStream(localStreamRef.current);
-        alert("Couldn't switch camera — this device may only have one camera available.");
+        showToast("Couldn't switch camera — this device may only have one camera available.");
       } catch (restoreErr) {
         console.error("Could not restore camera after failed switch:", restoreErr);
-        alert("Camera switch failed and the camera couldn't be recovered — try toggling your camera off and back on.");
+        showToast("Camera switch failed — try toggling your camera off and back on.");
       }
     }
   };
