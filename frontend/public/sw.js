@@ -64,7 +64,20 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match("/")))
+      .catch(() =>
+        caches.match(request).then(
+          (cached) =>
+            cached ||
+            caches.match("/").then(
+              (shell) =>
+                shell ||
+                new Response(
+                  "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><title>Offline — Peerly</title><body style='font-family:sans-serif;background:#0a0c10;color:#f1f5f9;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center'><div><h1>You are offline</h1><p>Check your connection and try again.</p></div></body>",
+                  { headers: { "Content-Type": "text/html" } }
+                )
+            )
+        )
+      )
   );
 });
 

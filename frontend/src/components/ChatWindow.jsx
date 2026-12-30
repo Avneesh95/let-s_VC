@@ -92,8 +92,8 @@ export default function ChatWindow({
 
   if (!activeUser) {
     return (
-      <div className="hidden md:flex flex-1 flex-col items-center justify-center gap-4 bg-chatbg/50 text-ink/60 p-8 text-center select-none">
-        <div className="w-16 h-16 rounded-3xl bg-brand-gradient/10 border border-brand/20 flex items-center justify-center text-brand shadow-sm">
+      <div className="hidden md:flex flex-1 flex-col items-center justify-center gap-4 bg-chatbg/50 text-inkmuted p-8 text-center select-none">
+        <div className="w-16 h-16 rounded-2xl bg-brand-soft border border-brand/20 flex items-center justify-center text-brand shadow-sm">
           <MessageSquareText className="w-8 h-8" strokeWidth={1.5} />
         </div>
         <div className="max-w-xs flex flex-col gap-1">

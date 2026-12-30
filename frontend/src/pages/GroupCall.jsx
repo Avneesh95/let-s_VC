@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import VideoGrid from "../components/VideoGrid";
+import LobbyPreview from "../components/LobbyPreview";
 import { useMatch, useNavigate } from "react-router-dom";
 import { useCallInvite } from "../context/CallInviteContext";
 import { getCallLayoutConfig } from "../utils/callLayout";
@@ -151,139 +152,6 @@ function ParticipantAvatar({ name, avatarUrl, size = "w-20 h-20", textSize = "te
   );
 }
 
-function VideoTile({
-  stream,
-  label,
-  muted,
-  fullSize,
-  fillHeight,
-  cameraOff,
-  mirrored,
-  portrait,
-  connState,
-  onRetry,
-  avatarUrl,
-  avatarName,
-  className = "",
-}) {
-  const videoRef = useRef(null);
-  const [videoAspectRatio, setVideoAspectRatio] = useState(null);
-
-  const updateVideoAspectRatio = useCallback((node) => {
-    if (!node) return;
-    const width = node.videoWidth;
-    const height = node.videoHeight;
-    if (!width || !height) return;
-    const nextRatio = width / height;
-    setVideoAspectRatio((currentRatio) =>
-      currentRatio && Math.abs(currentRatio - nextRatio) < 0.01 ? currentRatio : nextRatio
-    );
-  }, []);
-
-  const attachStream = useCallback(
-    (node) => {
-      videoRef.current = node;
-      if (node && stream) {
-        node.muted = !!muted;
-        if (node.srcObject !== stream) {
-          node.srcObject = stream;
-        }
-        updateVideoAspectRatio(node);
-        node.play?.().catch(() => {});
-      }
-    },
-    [stream, muted, updateVideoAspectRatio]
-  );
-
-  useEffect(() => {
-    if (videoRef.current && stream) {
-      videoRef.current.muted = !!muted;
-      if (videoRef.current.srcObject !== stream) {
-        videoRef.current.srcObject = stream;
-      }
-      updateVideoAspectRatio(videoRef.current);
-      videoRef.current.play?.().catch(() => {});
-    }
-  }, [stream, muted, updateVideoAspectRatio]);
-
-  const showFailed = !stream && connState === "failed";
-  const statusText = connState === "reconnecting" ? "Reconnecting…" : "Connecting…";
-  const isScreenShare = stream?.getVideoTracks?.()[0]?.label?.toLowerCase().includes("screen");
-  const videoFitMode = getVideoFitMode(videoAspectRatio, isScreenShare);
-
-  return (
-    <div
-      aria-label={label || "Video participant"}
-      className={`relative min-w-0 min-h-0 bg-[#0d1017] rounded-2xl overflow-hidden flex items-center justify-center ring-1 ring-white/15 shadow-xl shadow-black/25 ${
-        fullSize
-          ? "w-full h-full"
-          : fillHeight
-          ? "w-full h-full min-h-0 max-md:h-auto max-md:aspect-[3/4]"
-          : portrait
-          ? "aspect-[3/5] w-full"
-          : "aspect-video w-full"
-      } ${className}`}
-    >
-      {stream ? (
-        <video
-          ref={attachStream}
-          autoPlay
-          playsInline
-          muted={muted}
-          onLoadedMetadata={(event) => updateVideoAspectRatio(event.currentTarget)}
-          onResize={(event) => updateVideoAspectRatio(event.currentTarget)}
-          className={`w-full h-full ${
-            videoFitMode === "contain"
-              ? "object-contain"
-              : videoFitMode === "portrait"
-              ? "object-cover md:object-contain"
-              : "object-cover object-center"
-          } ${mirrored ? "-scale-x-100" : ""}`}
-        />
-      ) : showFailed ? (
-        <div className="flex flex-col items-center gap-2 px-3 text-center">
-          <span className="text-white/70 text-xs sm:text-sm font-medium">Connection issue</span>
-          {onRetry && (
-            <button
-              onClick={onRetry}
-              className="text-xs bg-white/15 hover:bg-white/25 active:scale-95 transition-all rounded-full px-3.5 py-1.5 flex items-center gap-1.5 cursor-pointer text-white font-semibold"
-            >
-              <RefreshCw className="w-3 h-3" strokeWidth={2} />
-              Retry
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="flex items-center gap-2 text-white/60 text-xs sm:text-sm font-medium animate-pulse">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          <span>{statusText}</span>
-        </div>
-      )}
-      {cameraOff && (
-        <div className="absolute inset-0 bg-[#0d1017] flex flex-col items-center justify-center gap-2.5 p-3 select-none">
-          <ParticipantAvatar
-            name={avatarName || label}
-            avatarUrl={avatarUrl}
-            size="w-16 h-16 sm:w-20 sm:h-20"
-            textSize="text-2xl sm:text-3xl"
-          />
-          <span className="text-xs text-white/50 font-medium">Camera off</span>
-        </div>
-      )}
-      {stream && !cameraOff && (
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-      )}
-      {label && (
-        <span className="absolute bottom-2.5 left-2.5 bg-black/65 backdrop-blur-md text-white text-[11px] sm:text-xs font-semibold px-2.5 py-1.5 rounded-lg ring-1 ring-white/10 flex items-center gap-1.5 max-w-[80%] truncate select-none shadow-md z-10">
-          <span className="truncate">{label}</span>
-          {muted && <MicOff className="w-3 h-3 text-danger shrink-0" />}
-        </span>
-      )}
-    </div>
-  );
-}
-
-
 export default function GroupCall({ roomCode: rawRoomCode }) {
   // Normalize casing here too — the join/create forms already uppercase
   // the code, but someone pasting or typing the URL directly (bypassing
@@ -326,6 +194,7 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
   const [guestName, setGuestName] = useState("");
   const [guestJoining, setGuestJoining] = useState(false);
   const [guestError, setGuestError] = useState("");
+  const [guestPreviewOpen, setGuestPreviewOpen] = useState(false);
 
   const handleGuestJoin = async (e) => {
     e.preventDefault();
@@ -1663,15 +1532,30 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
 
   if (!user) {
     return (
-      <div className="h-dvh flex items-center justify-center bg-callbg text-white p-4">
+      <div className="h-dvh flex items-center justify-center bg-callbg text-white p-4 overflow-y-auto">
         <form
           onSubmit={handleGuestJoin}
-          className="relative bg-white/5 border border-white/10 rounded-2xl p-6 w-full max-w-sm flex flex-col gap-3 overflow-hidden"
+          className="relative bg-callsurface border border-white/10 rounded-2xl p-6 w-full max-w-md flex flex-col gap-3.5 shadow-lg"
         >
-          <span className="absolute top-0 left-6 right-6 h-px rule-gold" />
-          <p className="text-xs text-white/55 uppercase tracking-wide">Room</p>
-          <h1 className="font-display text-2xl font-semibold tracking-widest -mt-2">{roomCode}</h1>
-          <p className="text-sm text-white/50">Enter your name to join this video call.</p>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs text-white/55 uppercase tracking-wider font-semibold">Join Room</p>
+              <h1 className="text-2xl font-bold tracking-widest mt-0.5">{roomCode}</h1>
+            </div>
+            <button
+              type="button"
+              onClick={() => setGuestPreviewOpen((v) => !v)}
+              className="text-xs font-semibold min-h-[36px] px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+            >
+              {guestPreviewOpen ? "Hide preview" : "Test camera"}
+            </button>
+          </div>
+          {guestPreviewOpen && (
+            <div className="border-y border-white/10 py-3">
+              <LobbyPreview />
+            </div>
+          )}
+          <p className="text-sm text-white/60">Enter your name to join this video call.</p>
           <input
             type="text"
             placeholder="Your name"
@@ -1679,17 +1563,47 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
             onChange={(e) => setGuestName(e.target.value)}
             maxLength={30}
             autoFocus
-            className="rounded-lg px-3 py-2.5 text-base sm:text-sm text-callbg bg-white placeholder:text-callbg/40 focus:outline-none focus:ring-2 focus:ring-brand-light mt-1"
+            className="min-h-[44px] rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white bg-white/10 border border-white/15 placeholder:text-white/40 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/40"
           />
-          {guestError && <p className="text-xs bg-danger/60 rounded px-2 py-1.5">{guestError}</p>}
+          {guestError && (
+            <p role="alert" className="text-xs bg-danger/20 border border-danger/40 text-white rounded-xl px-3 py-2">
+              {guestError}
+            </p>
+          )}
           <button
             type="submit"
             disabled={guestJoining}
-            className="bg-brand-gradient hover:brightness-110 transition-all font-semibold rounded-lg py-2.5 disabled:opacity-60 shadow-neon-brand"
+            className="min-h-[48px] bg-brand hover:bg-brand-dark transition-all font-semibold rounded-xl py-2.5 disabled:opacity-60 shadow-neon-brand cursor-pointer"
           >
-            {guestJoining ? "Joining…" : "Join"}
+            {guestJoining ? "Joining…" : "Join Call"}
           </button>
         </form>
+      </div>
+    );
+  }
+
+  if (callEnded) {
+    return (
+      <div className="h-dvh flex flex-col items-center justify-center bg-callbg text-white gap-4 p-6 text-center">
+        <div className="bg-callsurface border border-white/10 rounded-2xl p-8 max-w-sm w-full flex flex-col items-center gap-4 shadow-lg">
+          <span className="w-14 h-14 rounded-full bg-danger/15 text-danger flex items-center justify-center">
+            <PhoneOff className="w-6 h-6" />
+          </span>
+          <div className="space-y-1">
+            <h1 className="text-lg font-bold">Call ended</h1>
+            <p className="text-sm text-white/60">
+              {directCallOtherName
+                ? `${directCallOtherName} left the call.`
+                : `You left room ${roomCode}.`}
+            </p>
+          </div>
+          <button
+            onClick={leaveRoom}
+            className="min-h-[44px] w-full bg-brand hover:bg-brand-dark transition-colors rounded-xl px-5 py-2.5 text-sm font-semibold cursor-pointer"
+          >
+            {user ? "Back to chats" : "Back to home"}
+          </button>
+        </div>
       </div>
     );
   }
@@ -1697,13 +1611,18 @@ export default function GroupCall({ roomCode: rawRoomCode }) {
   if (error) {
     return (
       <div className="h-dvh flex flex-col items-center justify-center bg-callbg text-white gap-4 p-6 text-center">
-        <p className="text-danger">{error}</p>
-        <button
-          onClick={leaveRoom}
-          className="bg-white/10 hover:bg-white/20 transition-colors rounded-lg px-4 py-2"
-        >
-          Back
-        </button>
+        <div className="bg-callsurface border border-white/10 rounded-2xl p-6 max-w-md w-full flex flex-col items-center gap-3 shadow-lg">
+          <p className="text-danger font-medium text-sm">{error}</p>
+          <p className="text-xs text-white/50">
+            Note: Restrictive corporate or mobile networks may block direct peer-to-peer calls unless a TURN relay is configured.
+          </p>
+          <button
+            onClick={leaveRoom}
+            className="min-h-[44px] bg-white/10 hover:bg-white/20 transition-colors rounded-xl px-6 py-2.5 text-sm font-semibold cursor-pointer mt-1"
+          >
+            Back
+          </button>
+        </div>
       </div>
     );
   }
